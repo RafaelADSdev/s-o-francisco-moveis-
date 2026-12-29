@@ -1,0 +1,131 @@
+@media(max-width:1150px){
+ .header-nav {gap:17px;font-size:14px}
+ .header-nav .nav-all {display:none}
+ .feature-content {padding-inline:4vw}
+ .card-caption {flex-direction:column}
+ .card-caption .swatches {margin:0 0 0 -4px}
+ .rooms-grid {gap:12px}
+}
+@media(max-width:1000px){
+ .store-bar {flex-wrap:wrap;gap:0;min-height:auto;padding-top:11px}
+ .hamb {display:flex;margin-left:-9px;margin-right:7px}
+ .header-nav {order:3;width:100%;justify-content:space-between;height:45px;margin-top:11px}
+ .header-nav a {padding-top:2px}
+ .header-nav::before {content:"";position:absolute;bottom:45px;height:1px;left:0;width:100%;background:var(--line)}
+ .bar-actions {margin-left:auto}
+ .store-brand img {width:162px}
+ .feature {grid-template-columns:55% 45%}
+ .feature-photo {min-height:395px}
+ .feature-content {padding-block:40px 72px}
+ .feature-controls {bottom:12px}
+ .product-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .home-section .product-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .feature-name h1 {font-size:39px}
+ .feature .store-price {margin-top:17px}
+ .feature .store-price p {font-size:14px}
+ .primary-link {font-size:15px;min-height:49px;padding:12px 17px}
+ .room-link {aspect-ratio:3/4}
+ .room-link span {padding-inline:12px}
+ .room-link span svg {display:none}
+ .footer-columns {grid-template-columns:1fr 1.1fr}
+ .footer-columns nav {grid-column:1/-1;flex-direction:row;gap:28px}
+ .footer-end {flex-wrap:wrap}
+}
+@media(max-width:760px){
+ .store-bar {padding-top:8px}
+ .header-nav {gap:14px;height:40px;margin-top:8px;font-size:13px}
+ .header-nav::before {bottom:40px}
+ .header-nav .wide-label {display:none}
+ .header-nav .short-label {display:inline}
+ .store-brand img {width:clamp(128px,38vw,159px)}
+ .header-icon svg {height:22px;width:22px}
+ .bar-actions {gap:0}
+ .feature {grid-template-columns:100%}
+ .feature-photo {aspect-ratio:1.58;min-height:0;max-height:480px}
+ .feature-dots {bottom:4px}
+ .feature-dots button {min-width:24px}
+ .feature-dots span {height:6px;width:6px}
+ .feature-dots button[aria-pressed=true] span {width:20px}
+ .feature-controls {display:none}
+ .feature-content {padding:22px 5% 24px}
+ .feature-copy {max-width:none}
+ .feature-name {margin:10px 0 13px;flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+ .feature-name h1 {font-size:clamp(28px,7.8vw,40px)}
+ .feature-name .swatches {margin:-5px -4px 0 0}
+ .feature-name button {width:27px}
+ .feature-name i {width:17px;outline-offset:2px}
+ .feature-option {display:none}
+ .kicker {font-size:11px;gap:12px;letter-spacing:.125em}
+ .feature .store-price {font-size:14px;margin-top:0}
+ .feature .store-price strong {font-size:24px}
+ .feature .primary-link {margin-top:16px}
+ .demo-note {font-size:11px;padding-inline:5%;margin-top:12px}
+ .home-section,.demo-note+.home-section {padding-top:42px}
+ .section-title h2 {font-size:30px}
+ .section-title a {font-size:14px;gap:6px;flex-shrink:0}
+ .section-title {margin-bottom:18px}
+ .rooms-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .room-link {aspect-ratio:1.1}
+ .room-link:last-child:nth-child(odd) {grid-column:1/-1;aspect-ratio:2.2}
+ .room-link span {padding:35% 14px 14px;font-size:17px}
+ .room-link span svg {display:block}
+ .product-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 13px}
+ .card-image {aspect-ratio: .92}
+ .card-caption {margin:11px 0 4px;gap:3px}
+ .card-caption h3 {font-size:16px;line-height:1.3}
+ .card-flag {top:8px;left:8px;font-size:11px;padding:4px 7px}
+ .store-price strong {font-size:18px}
+ .product-card .store-price {font-size:12px}
+ .store-price p,.store-price s {font-size:12px}
+ .about-store .container,.footer-columns {grid-template-columns:1fr;gap:30px;padding-block:40px}
+ .about-store h2 {font-size:43px;margin-top:15px}
+ .about-location h3 {font-size:19px}
+ .footer-end {align-items:flex-start;flex-direction:column}
+ .footer-columns nav {gap:12px;flex-direction:column}
+ .catalog {padding-block:30px 65px}
+ .catalog-heading {gap:18px}
+ .catalog .search-field {width:100%;height:48px}
+ .filter-rooms {flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none;margin:15px -5vw 0;padding:4px 5vw;gap:7px}
+ .filter-rooms a {font-size:14px;padding:9px 15px}
+ .result-bar {font-size:14px;margin:16px 0;padding-top:12px;gap:14px}
+ .filter-btn {padding:9px 12px}
+ .dialog-interior {padding:24px 6% 34px}
+ .dialog-head strong {font-size:28px}
+ .drawer-contact {font-size:13px}
+}
+@media(max-width:500px){
+ .header-nav {gap:0;font-size:clamp(11px,3.05vw,14px)}
+ .header-nav a {min-height:38px}
+ .store-bar {padding-top:12px}
+ .header-nav {margin-top:12px}
+ .header-icon {width:39px}
+ .hamb {margin-right:6px}
+ .feature-name h1 {font-size:clamp(25px,7.4vw,34px)}
+ .feature-name button {width:25px}
+ .feature-name i {width:16px}
+ .feature .primary-link {min-height:46px;font-size:14px}
+ .primary-link svg {width:18px}
+ .feature-content {padding-block:20px}
+ .section-title h2 {font-size:clamp(24px,7.25vw,33px)}
+ .section-title a {font-size:13px}
+ .section-title a svg {width:16px}
+ .card-caption h3 {font-size:15px}
+ .feature .store-price strong {font-size:22px}
+}
+@media(max-width:370px){
+ .header-nav {font-size:10.8px}
+ .feature-name {gap:4px}
+ .feature-name h1 {font-size:24px}
+ .feature-name button {width:24px}
+ .feature-name i {width:14px}
+ .demo-note {font-size:10px}
+ .card-caption h3 {font-size:14px}
+ .store-price strong {font-size:16px}
+ .product-card .store-price {font-size:11px}
+ .result-bar {font-size:13px;gap:8px}
+ .filter-btn {padding:9px}
+ .room-link span {font-size:15px}
+ .order-select select {padding-right:18px}
+ .price-row {grid-template-columns:1fr}
+}
+

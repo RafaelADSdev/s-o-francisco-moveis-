@@ -1,0 +1,731 @@
+/* Microinterações editoriais e estados de resposta
+ * Escopo: cabeçalho, navegação, busca, filtros, links, botões fora do destaque,
+ * legenda/cores dos cards, ambientes, diálogos e rodapé.
+ * Não altera .feature, .card-image, compra rápida ou mapa.
+ */
+
+:root {
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 150ms;
+  --dur-ui: 230ms;
+  --dur-media: 460ms;
+}
+
+/* ── Animações pontuais ─────────────────────────────────────────────── */
+
+@keyframes sf-badge-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes sf-drawer-left {
+  from {
+    opacity: 0.65;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes sf-drawer-right {
+  from {
+    opacity: 0.65;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes sf-dialog-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sf-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── Acessibilidade: skip link e foco de alto contraste ─────────────── */
+
+.skip-to {
+  transition: transform var(--dur-ui) var(--ease-editorial);
+}
+
+.store-footer :focus-visible {
+  outline-color: #9ba8ff;
+}
+
+.filter-rooms a:focus-visible {
+  outline-offset: 2px;
+}
+
+.card-caption .swatches button:focus-visible {
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+.card-caption .swatches button:focus-visible i {
+  outline-color: var(--ink);
+  transform: scale(1.12);
+}
+
+.card-caption h3 a:focus-visible {
+  color: var(--blue);
+  background-size: 100% 1px;
+}
+
+/* ── Marca e navegação principal ────────────────────────────────────── */
+
+.home-brand {
+  border-radius: 4px;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity var(--dur-fast) var(--ease-editorial);
+}
+
+.home-brand:active {
+  opacity: 0.72;
+}
+
+.header-nav a {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--dur-fast) var(--ease-editorial),
+    transform var(--dur-fast) var(--ease-press);
+}
+
+.header-nav a::after {
+  transform-origin: right center;
+  transition: transform var(--dur-ui) var(--ease-editorial);
+}
+
+.header-nav a[data-active]::after {
+  transform-origin: left center;
+}
+
+.header-nav a:active {
+  transform: translateY(1px);
+}
+
+/* ── Ícones do cabeçalho (menu, busca, fechar, sacola e contador) ───── */
+
+.header-icon {
+  position: relative;
+  isolation: isolate;
+  border-radius: 999px;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--dur-fast) var(--ease-editorial);
+}
+
+.header-icon::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 999px;
+  background: #efeffc;
+  opacity: 0;
+  transform: scale(0.8);
+  pointer-events: none;
+  z-index: -1;
+  transition:
+    opacity var(--dur-fast) var(--ease-editorial),
+    transform var(--dur-ui) var(--ease-editorial),
+    background-color var(--dur-fast) var(--ease-editorial);
+}
+
+.header-icon svg {
+  transition: transform var(--dur-ui) var(--ease-editorial);
+}
+
+.header-icon:active::before {
+  opacity: 1;
+  transform: scale(0.92);
+  background: #e2e4fb;
+}
+
+.header-icon:active svg {
+  transform: scale(0.9);
+  transition-duration: 90ms;
+}
+
+.cart-link b {
+  font-variant-numeric: tabular-nums;
+  animation: sf-badge-pop 280ms var(--ease-editorial) backwards;
+  transition:
+    transform var(--dur-ui) var(--ease-editorial),
+    background-color var(--dur-fast) var(--ease-editorial);
+}
+
+.cart-link:active b {
+  transform: scale(0.92);
+  transition-duration: 90ms;
+}
+
+/* ── Diálogos (menu, busca e filtros) ───────────────────────────────── */
+
+.store-dialog[open]::backdrop {
+  animation: sf-backdrop-in var(--dur-fast) var(--ease-editorial);
+}
+
+.store-dialog.menu[open] {
+  animation: sf-drawer-left var(--dur-ui) var(--ease-editorial);
+}
+
+.store-dialog.filters[open] {
+  animation: sf-drawer-right var(--dur-ui) var(--ease-editorial);
+}
+
+.store-dialog.search[open] {
+  animation: sf-dialog-rise var(--dur-ui) var(--ease-editorial);
+}
+
+.store-dialog.menu nav a {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--dur-fast) var(--ease-editorial),
+    transform var(--dur-ui) var(--ease-editorial),
+    border-color var(--dur-fast) var(--ease-editorial);
+}
+
+.store-dialog.menu nav a:active {
+  color: var(--blue);
+  transform: translateX(4px);
+}
+
+/* ── Busca ──────────────────────────────────────────────────────────── */
+
+.search-field {
+  transition:
+    border-color var(--dur-fast) var(--ease-editorial),
+    box-shadow var(--dur-fast) var(--ease-editorial);
+}
+
+.search-field:focus-within {
+  border-color: var(--blue);
+}
+
+.search-field button {
+  border-radius: 999px;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--dur-fast) var(--ease-editorial),
+    color var(--dur-fast) var(--ease-editorial);
+}
+
+.search-field button svg {
+  transition: transform var(--dur-ui) var(--ease-editorial);
+}
+
+.search-field button:active {
+  background: #e6e8fc;
+}
+
+.search-field button:active svg {
+  transform: scale(0.9);
+  transition-duration: 90ms;
+}
+
+/* ── Filtros por ambiente, sugestões e chips removíveis ─────────────── */
+
+.suggestions a,
+.filter-rooms a,
+.filter-chips a {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--dur-fast) var(--ease-editorial),
+    color var(--dur-fast) var(--ease-editorial),
+    box-shadow var(--dur-fast) var(--ease-editorial),
+    transform var(--dur-ui) var(--ease-editorial);
+}
+
+.suggestions a:active,
+.filter-rooms a:active,
+.filter-chips a:active {
+  transform: scale(0.97);
+  transition-duration: 90ms;
+}
+
+.filter-chips a svg {
+  transition: transform var(--dur-ui) var(--ease-editorial);
+}
+
+/* ── Barra de resultados e formulário de filtros ────────────────────── */
+
+.filter-btn {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color var(--dur-fast) var(--ease-editorial),
+    background-color var(--dur-fast) var(--ease-editorial),
+    color var(--dur-fast) var(--ease-editorial),
+    transform var(--dur-ui) var(--ease-editorial);
+}
+
+.filter-btn svg {
+  transition: transform var(--dur-ui) var(--ease-editorial);
+}
+
+.filter-btn:active {
+  background: #eef0fc;
+  transform: scale(0.97);
+  transition-duration: 90ms;
+}
+
+.order-select {
+  transition: color var(--dur-fast) var(--ease-editorial);
+}
+
+.order-select svg {
+  transition: transform var(--dur-ui) var(--ease-editorial);
+}
+
+.filter-form input[type='number'],
+.filter-form select {
+  transition: border-color var(--dur-fast) var(--ease-editorial);
+}
+
+.filter-form label.check {
+  transition: color var(--dur-fast) var(--ease-editorial);
+}
+
+.filter-form input[type='checkbox'] {
+  transition: transform var(--dur-fast) var(--ease-editorial);
+}
+
+.filter-form a {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition:
+    color var(--dur-fast) var(--ease-editorial),
+    text-decoration-color var(--dur-fast) var(--ease-editorial);
+}
+
+/* ── Botões primários fora de .feature (filtros e estados vazios) ───── */
+
+.filter-form .primary-link,
+.store-empty .primary-link {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--dur-fast) var(--ease-editorial),
+    box-shadow var(--dur-ui) var(--ease-editorial),
+    transform var(--dur-ui) var(--ease-editorial);
+}
+
+.filter-form .primary-link svg,
+.store-empty .primary-link svg {
+  transition: transform var(--dur-ui) var(--ease-editorial);
+}
+
+.filter-form .primary-link:active,
+.store-empty .primary-link:active {
+  transform: translateY(0) scale(0.985);
+  box-shadow: 0 2px 8px -4px rgba(23, 27, 193, 0.4);
+  transition-duration: 90ms;
+}
+
+/* ── Títulos de seção e links editoriais ────────────────────────────── */
+
+.section-title a {
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--dur-fast) var(--ease-editorial);
+}
+
+.section-title a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 28px;
+  bottom: -3px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform var(--dur-ui) var(--ease-editorial);
+}
+
+.section-title a svg {
+  transition: transform var(--dur-ui) var(--ease-editorial);
+}
+
+.section-title a:active {
+  opacity: 0.78;
+}
+
+/* ── Legenda e seletor de cores nos cards (sem tocar em .card-image) ── */
+
+.card-caption h3 a {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  transition:
+    color var(--dur-fast) var(--ease-editorial),
+    background-size var(--dur-ui) var(--ease-editorial);
+}
+
+.card-caption .swatches button {
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card-caption .swatches i {
+  transition:
+    transform var(--dur-fast) var(--ease-editorial),
+    outline-color var(--dur-fast) var(--ease-editorial),
+    box-shadow var(--dur-fast) var(--ease-editorial);
+}
+
+.card-caption .swatches button[aria-pressed='true'] i {
+  outline-color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+
+.card-caption .swatches button:active i {
+  transform: scale(0.92);
+  transition-duration: 90ms;
+}
+
+.card-caption .swatches a {
+  transition:
+    color var(--dur-fast) var(--ease-editorial),
+    transform var(--dur-fast) var(--ease-editorial);
+}
+
+/* ── Links de ambiente (página inicial) ─────────────────────────────── */
+
+.room-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(16, 20, 34, 0.36), transparent 52%);
+  opacity: 0;
+  transition: opacity var(--dur-ui) var(--ease-editorial);
+}
+
+.room-link span {
+  z-index: 1;
+}
+
+.room-link span svg {
+  transition: transform var(--dur-ui) var(--ease-editorial);
+}
+
+.room-link:focus-visible::after {
+  opacity: 1;
+}
+
+.room-link:focus-visible img {
+  transform: scale(1.045);
+}
+
+.room-link:focus-visible span svg {
+  transform: translate(3px, -3px);
+}
+
+.room-link:active img {
+  transform: scale(1.02);
+  transition-duration: 120ms;
+}
+
+/* ── Links de contato, loja, rodapé e política ──────────────────────── */
+
+.drawer-contact a,
+.about-location a,
+.footer-links a,
+.footer-end a,
+.policy a {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition:
+    color var(--dur-fast) var(--ease-editorial),
+    opacity var(--dur-fast) var(--ease-editorial),
+    text-decoration-color var(--dur-fast) var(--ease-editorial);
+}
+
+.policy a {
+  text-decoration-color: rgba(23, 27, 193, 0.38);
+}
+
+.drawer-contact a svg,
+.about-location a svg,
+.footer-links a svg {
+  transition: transform var(--dur-ui) var(--ease-editorial);
+}
+
+/* ── Interações de hover apenas em ponteiro fino ────────────────────── */
+
+@media (hover: hover) and (pointer: fine) {
+  .home-brand:hover {
+    opacity: 0.84;
+  }
+
+  .header-nav a:hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  .header-icon:hover::before {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .bar-actions button.header-icon:hover svg {
+    transform: scale(1.09) rotate(-8deg);
+  }
+
+  .hamb:hover svg {
+    transform: scale(1.06);
+  }
+
+  .cart-link:hover svg {
+    transform: translateY(-1.5px) scale(1.05);
+  }
+
+  .cart-link:hover b {
+    transform: translateY(-2px) scale(1.08);
+    background: #0d1198;
+  }
+
+  .dialog-head .header-icon:hover svg {
+    transform: rotate(90deg);
+  }
+
+  .store-dialog.menu nav a:hover {
+    color: var(--blue);
+    transform: translateX(6px);
+  }
+
+  .search-field:hover {
+    border-color: #8f939e;
+  }
+
+  .search-field button:hover {
+    background: #f0f1fd;
+  }
+
+  .search-field button:hover svg {
+    transform: translateX(3px);
+  }
+
+  .suggestions a:hover {
+    color: var(--blue);
+    background: #efede6;
+    box-shadow: inset 0 0 0 1px rgba(23, 27, 193, 0.24);
+    transform: translateY(-1.5px);
+  }
+
+  .filter-rooms a:not([data-active='true']):hover {
+    color: var(--blue);
+    background: #efede6;
+    box-shadow: inset 0 0 0 1px rgba(23, 27, 193, 0.24);
+    transform: translateY(-1.5px);
+  }
+
+  .filter-rooms a[data-active='true']:hover {
+    background: #242d40;
+    transform: translateY(-1px);
+  }
+
+  .filter-chips a:hover {
+    color: var(--blue);
+    background: #e3e5fb;
+    box-shadow: inset 0 0 0 1px rgba(23, 27, 193, 0.22);
+    transform: translateY(-1px);
+  }
+
+  .filter-chips a:hover svg {
+    transform: rotate(90deg);
+  }
+
+  .filter-btn:hover {
+    border-color: var(--blue);
+    background: #f5f6ff;
+    color: var(--blue);
+    transform: translateY(-1px);
+  }
+
+  .filter-btn:hover svg {
+    transform: scale(1.06);
+  }
+
+  .order-select:hover {
+    color: var(--blue);
+  }
+
+  .order-select:hover svg {
+    transform: translateY(2px);
+  }
+
+  .filter-form input[type='number']:hover,
+  .filter-form select:hover {
+    border-color: #8f939e;
+  }
+
+  .filter-form label.check:hover {
+    color: var(--blue);
+  }
+
+  .filter-form label.check:hover input[type='checkbox'] {
+    transform: scale(1.08);
+  }
+
+  .filter-form a:hover {
+    color: #0d1198;
+    text-decoration-color: currentColor;
+  }
+
+  .filter-form .primary-link:hover,
+  .store-empty .primary-link:hover {
+    background: #0d1198;
+    box-shadow: 0 8px 20px -10px rgba(23, 27, 193, 0.52);
+    transform: translateY(-1.5px);
+  }
+
+  .filter-form .primary-link:hover svg,
+  .store-empty .primary-link:hover svg {
+    transform: translateX(4px);
+  }
+
+  .section-title a:hover {
+    color: #0d1198;
+  }
+
+  .section-title a:hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  .section-title a:hover svg {
+    transform: translateX(5px);
+  }
+
+  .card-caption h3 a:hover {
+    color: var(--blue);
+    background-size: 100% 1px;
+  }
+
+  .card-caption .swatches button:hover i {
+    outline-color: var(--ink);
+    transform: scale(1.16);
+  }
+
+  .card-caption .swatches a:hover {
+    color: var(--blue);
+    transform: translateX(1.5px);
+  }
+
+  .room-link:hover img {
+    transform: scale(1.045);
+    transition: transform var(--dur-media) var(--ease-editorial);
+  }
+
+  .room-link:hover::after {
+    opacity: 1;
+  }
+
+  .room-link:hover span svg {
+    transform: translate(3px, -3px);
+  }
+
+  .drawer-contact a:hover,
+  .about-location a:hover {
+    color: #0d1198;
+    text-decoration-color: currentColor;
+  }
+
+  .footer-links a:hover,
+  .footer-end a:hover {
+    color: #fff;
+    text-decoration-color: rgba(255, 255, 255, 0.85);
+  }
+
+  .policy a:hover {
+    color: #0d1198;
+    text-decoration-color: currentColor;
+  }
+
+  .about-location a:hover > svg:last-child:not(:first-child),
+  .footer-links a:hover > svg:last-child:not(:first-child) {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* ── Respeito à preferência de movimento reduzido ───────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .home-brand,
+  .header-nav a,
+  .header-icon svg,
+  .cart-link b,
+  .store-dialog.menu nav a,
+  .search-field button svg,
+  .suggestions a,
+  .filter-rooms a,
+  .filter-chips a,
+  .filter-chips a svg,
+  .filter-btn,
+  .filter-btn svg,
+  .order-select svg,
+  .filter-form input[type='checkbox'],
+  .filter-form .primary-link,
+  .store-empty .primary-link,
+  .filter-form .primary-link svg,
+  .store-empty .primary-link svg,
+  .section-title a svg,
+  .card-caption .swatches i,
+  .card-caption .swatches a,
+  .room-link img,
+  .room-link span svg,
+  .drawer-contact a svg,
+  .about-location a svg,
+  .footer-links a svg {
+    transform: none !important;
+  }
+
+  .header-nav a:hover,
+  .header-nav a:active,
+  .store-dialog.menu nav a:hover,
+  .store-dialog.menu nav a:active,
+  .suggestions a:hover,
+  .filter-rooms a:hover,
+  .filter-chips a:hover,
+  .filter-btn:hover,
+  .filter-form .primary-link:hover,
+  .store-empty .primary-link:hover,
+  .room-link:hover img,
+  .room-link:focus-visible img,
+  .room-link:active img,
+  .card-caption .swatches button:hover i,
+  .card-caption .swatches button:focus-visible i {
+    transform: none !important;
+  }
+}

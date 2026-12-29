@@ -1,0 +1,142 @@
+name: sao-francisco-catalogo
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-app-env: &app-env
+  NODE_ENV: production
+  HOSTNAME: 0.0.0.0
+  PORT: "3000"
+  NEXT_TELEMETRY_DISABLED: "1"
+  TZ: ${TZ:-America/Recife}
+  DATABASE_URL: ${DATABASE_URL:?Defina DATABASE_URL no arquivo .env}
+  PAYLOAD_SECRET: ${PAYLOAD_SECRET:?Defina PAYLOAD_SECRET no arquivo .env}
+  PAYLOAD_PUSH: "false"
+  MEDIA_DIR: ${MEDIA_DIR:-/app/media}
+  SITE_URL: ${SITE_URL:?Defina SITE_URL no arquivo .env}
+  DEMO_MODE: ${DEMO_MODE:-true}
+
+x-app-common: &app-common
+  image: sao-francisco-catalogo:local
+  build:
+    context: .
+    dockerfile: Dockerfile
+    args:
+      NODE_IMAGE: ${NODE_IMAGE:-node:24.22.3-bookworm-slim}
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  environment: *app-env
+  volumes:
+    - media_data:/app/media
+  logging: *default-logging
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-catalogo}
+      POSTGRES_USER: ${POSTGRES_USER:-catalogo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
+      TZ: ${TZ:-America/Recife}
+      PGTZ: ${TZ:-America/Recife}
+    volumes:
+      # No postgres:18+, PGDATA fica em /var/lib/postgresql/18/docker; montar o diretório pai /var/lib/postgresql.
+      - postgres_data:/var/lib/postgresql
+    networks:
+      - private
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    logging: *default-logging
+
+  migrate:
+    <<: *app-common
+    command: ["npm", "run", "migrate"]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - private
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  app:
+    <<: *app-common
+    init: true
+    command: ["npm", "start"]
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:3077:3000"
+    networks:
+      - private
+      - app_net
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/',{redirect:'manual'}).then(r=>process.exit(r.status>=200&&r.status<500?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+
+  seed:
+    <<: *app-common
+    profiles: ["seed"]
+    command: ["npm", "run", "seed"]
+    restart: "no"
+    environment:
+      <<: *app-env
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - private
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+
+volumes:
+  postgres_data:
+  media_data:
+
+networks:
+  private:
+    internal: true
+  app_net:
+    driver: bridge

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="540" viewBox="0 0 720 540">
+  <rect width="720" height="540" fill="#f5f3ed"/>
+  <g fill="none" stroke="#96958e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M270 244v-27q0-30 30-30h120q30 0 30 30v27M282 324v17m156-17v17"/>
+    <path d="M297 282v-17a20 20 0 0 0-40 0v42q0 17 17 17h172q17 0 17-17v-42a20 20 0 0 0-40 0v17H297Z"/>
+  </g>
+  <text x="360" y="388" font-size="22" text-anchor="middle" font-family="sans-serif" fill="#5a5954">Foto em breve</text>
+</svg>

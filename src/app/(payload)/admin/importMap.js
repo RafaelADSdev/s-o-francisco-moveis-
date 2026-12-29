@@ -1,0 +1,26 @@
+import { PricePreview as PricePreview_2898852d401bae6019080a9f3a62b0fb } from '@/cms/PricePreview'
+import { PriceCell as PriceCell_ec1d0dba99668026f8d2b5495ebc2fb0 } from '@/cms/Cells'
+import { VariantLabel as VariantLabel_e90ac9fff06793366389abe255703c3f } from '@/cms/VariantLabel'
+import { QuoteSummary as QuoteSummary_38655ab36eab0f39ca2e953d624887fe } from '@/cms/QuoteSummary'
+import { StatusCell as StatusCell_ec1d0dba99668026f8d2b5495ebc2fb0 } from '@/cms/Cells'
+import { TotalsCell as TotalsCell_ec1d0dba99668026f8d2b5495ebc2fb0 } from '@/cms/Cells'
+import { CatalogFeed as CatalogFeed_c6e9e0b3ea253121e240020a067b9d43 } from '@/cms/CatalogFeed'
+import { Icon as Icon_03005f48a8a267383b90e01e07636fa0 } from '@/cms/Brand'
+import { Logo as Logo_03005f48a8a267383b90e01e07636fa0 } from '@/cms/Brand'
+import { Welcome as Welcome_03005f48a8a267383b90e01e07636fa0 } from '@/cms/Brand'
+import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+
+/** @type import('payload').ImportMap */
+export const importMap = {
+  "@/cms/PricePreview#PricePreview": PricePreview_2898852d401bae6019080a9f3a62b0fb,
+  "@/cms/Cells#PriceCell": PriceCell_ec1d0dba99668026f8d2b5495ebc2fb0,
+  "@/cms/VariantLabel#VariantLabel": VariantLabel_e90ac9fff06793366389abe255703c3f,
+  "@/cms/QuoteSummary#QuoteSummary": QuoteSummary_38655ab36eab0f39ca2e953d624887fe,
+  "@/cms/Cells#StatusCell": StatusCell_ec1d0dba99668026f8d2b5495ebc2fb0,
+  "@/cms/Cells#TotalsCell": TotalsCell_ec1d0dba99668026f8d2b5495ebc2fb0,
+  "@/cms/CatalogFeed#CatalogFeed": CatalogFeed_c6e9e0b3ea253121e240020a067b9d43,
+  "@/cms/Brand#Icon": Icon_03005f48a8a267383b90e01e07636fa0,
+  "@/cms/Brand#Logo": Logo_03005f48a8a267383b90e01e07636fa0,
+  "@/cms/Brand#Welcome": Welcome_03005f48a8a267383b90e01e07636fa0,
+  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
+}

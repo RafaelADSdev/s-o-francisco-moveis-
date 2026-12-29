@@ -1,0 +1,154 @@
+/* Vitrine, navegação e busca */
+.skip-to {position:absolute;z-index:10;top:0;left:20px;transform:translateY(-110%);padding:12px;background:white}
+.skip-to:focus {transform:none}
+.store-header {position:relative;z-index:2;background:#fff;border-bottom:1px solid var(--line)}
+.store-bar, .bar-actions, .header-nav, .feature-name, .section-title, .section-title a, .card-caption, .footer-end, .dialog-head, .primary-link, .result-bar, .order-select, .catalog-heading { display:flex;align-items:center }
+.store-bar {min-height:102px;justify-content:space-between;gap:24px}
+.store-brand {display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:0}
+.store-brand img {width:clamp(162px,13.5vw,198px);height:auto}
+.header-nav {gap:clamp(16px,2.4vw,42px);align-self:stretch;justify-content:center;white-space:nowrap;font-weight:500;font-size:15px}
+.header-nav a {position:relative;display:flex;align-items:center}
+.header-nav a::after {content:"";position:absolute;bottom:-1px;left:0;width:100%;height:2px;transform:scaleX(0);transition:transform .26s ease;background:var(--brand)}
+.header-nav a:hover, .header-nav a[data-active] {color:var(--blue)}
+.header-nav a:hover::after, .header-nav a[data-active]::after {transform:scaleX(1)}
+.header-icon {width:44px;height:44px;display:flex;align-items:center;justify-content:center;transition:color .16s}
+.header-icon svg {stroke-width:1.6;width:24px;height:24px}
+.header-icon:hover {color:var(--blue)}
+.hamb, .short-label {display:none}
+.bar-actions {gap:7px;margin-right:-9px}
+.cart-link {position:relative}
+.cart-link b {position:absolute;right:0;top:1px;background:var(--blue);color:white;border-radius:12px;min-width:18px;line-height:18px;text-align:center;font-size:11px;padding-inline:4px}
+.store-dialog {border:none;padding:0;color:var(--ink);width:min(100%,550px);max-width:100%;max-height:100dvh;overscroll-behavior:contain;border-radius:7px}
+.store-dialog::backdrop {background:#14162260;backdrop-filter:blur(4px)}
+.store-dialog[open] {animation:reveal .18s ease-out}
+.dialog-interior {padding:30px 34px 40px;background:#fff}
+.dialog-head {justify-content:space-between;gap:12px;margin-bottom:24px}
+.dialog-head strong {font:450 32px/1.1 var(--font-title);letter-spacing:-1px}
+.dialog-head .header-icon {margin-right:-10px}
+.store-dialog.menu,.store-dialog.filters {margin:0;width:min(100%,420px);height:100dvh;border-radius:0}
+.store-dialog.filters {margin-left:auto}
+.store-dialog.menu nav a {display:flex;align-items:center;min-height:52px;border-bottom:1px solid var(--line)}
+.store-dialog a:not(.primary-link):hover {color:var(--blue)}
+.drawer-contact {margin-top:36px;display:grid;gap:14px;font-size:14px}
+.drawer-contact a, .footer-links a, .about-location a {display:flex;align-items:center;gap:9px;width:fit-content}
+.search-field {display:flex;align-items:center;gap:12px;padding:0 5px 0 16px;height:54px;border:1px solid #bebebd;border-radius:6px}
+.search-field:focus-within {outline:2px solid var(--blue);outline-offset:2px}
+.search-field input {border:none;outline:none;min-width:0;width:100%;padding:12px 0;background:none}
+.search-field button {padding:10px;color:var(--blue)}
+.store-dialog .kicker {margin:32px 0 16px}
+.suggestions, .filter-rooms, .filter-chips {display:flex;flex-wrap:wrap;gap:9px}
+.suggestions a,.filter-chips a,.filter-rooms a {display:inline-flex;gap:8px;align-items:center;background:var(--cream);padding:10px 16px;border-radius:24px;font-size:14px;font-weight:500}
+.suggestions a:hover,.filter-rooms a:hover,.filter-chips a:hover {color:var(--blue)}
+/* Foto principal e condições */
+.feature {display:grid;grid-template-columns:59% 1fr;background:var(--cream);max-width:1920px;margin-inline:auto}
+.feature-photo {position:relative;overflow:hidden;isolation:isolate;min-height:clamp(450px,38vw,670px);background:#e3e0d9;touch-action:pan-y}
+.feature-photo a {position:absolute;inset:0}
+.feature-photo img,.room-link img,.card-image img {object-fit:cover}
+.feature-photo img {animation:reveal .35s ease-out}
+@keyframes reveal {from {opacity:.4} to {opacity:1}}
+.feature-content {position:relative;align-self:stretch;display:flex;align-items:center;padding:65px clamp(32px,5.3vw,100px) 85px}
+.feature-copy {width:100%;max-width:466px;margin:auto}
+.kicker {display:flex;align-items:center;gap:14px;font-size:12px;text-transform:uppercase;letter-spacing:.145em;color:#535969;font-weight:650}
+.kicker span {color:var(--blue)}
+.feature-name {align-items:flex-start;flex-direction:column;gap:14px;margin:18px 0 6px}
+.feature-name h1,.section-title h2,.catalog h1,.about-store h2,.store-empty h1,.store-empty h2,.policy h1,.policy h2 {font:400 clamp(38px,4.45vw,74px)/1.01 var(--font-title);letter-spacing:-.052em;text-wrap:balance;overflow-wrap:anywhere}
+.feature-name .swatches {margin-left:-6px}
+.swatches {display:flex;gap:1px;align-items:center;flex-shrink:0}
+.swatches button {display:grid;place-items:center;width:32px;height:34px}
+.swatches i {width:21px;aspect-ratio:1;display:block;border-radius:50%;box-shadow:inset 0 0 0 1px #0001;outline:1px solid transparent;outline-offset:3px}
+.swatches button:hover i,.swatches button[aria-pressed=true] i {outline-color:currentColor}
+.swatches a {font-size:13px;padding-left:4px}
+.feature-option {font-size:15px;color:var(--muted);min-height:22px}
+.feature .store-price {margin-top:clamp(20px,2.3vw,38px);font-size:16px}
+.store-price strong {font-size:21px;line-height:1.3;letter-spacing:-.035em;vertical-align:baseline;font-weight:700}
+.store-price s {color:var(--muted);display:block;font-size:14px;line-height:1.4}
+.feature .store-price strong {font-size:clamp(25px,2.2vw,35px)}
+.store-price p {color:#515767;font-size:14px}
+.feature .store-price p {font-size:16px;margin-top:2px}
+.primary-link {justify-content:space-between;gap:20px;background:var(--blue);color:white;font-weight:650;font-size:16px;min-height:54px;padding:13px 21px;border-radius:7px;width:100%;transition:background .18s}
+.primary-link svg,.section-title a svg {transition:transform .2s}
+.primary-link:hover {background:#0d1198}
+.primary-link:hover svg,.section-title a:hover svg {transform:translateX(4px)}
+.feature .primary-link {margin-top:26px}
+.feature-dots {display:flex;align-items:center;position:absolute;left:50%;transform:translateX(-50%);bottom:20px}
+.feature-dots button {min-width:26px;height:36px;display:grid;place-items:center}
+.feature-dots span {display:block;border-radius:5px;width:8px;height:8px;background:#fffb;box-shadow:0 1px 6px #16131075;transition:width .2s}
+.feature-dots button[aria-pressed=true] span {width:25px;background:#fff}
+.feature-controls {position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:15px}
+.feature-controls button {display:grid;place-items:center;width:40px;height:40px}
+.feature-controls button:hover {color:var(--blue)}
+.feature-controls span {font-size:12px;letter-spacing:.09em;font-variant-numeric:tabular-nums}
+.feature-controls b {margin:0 4px;color:#8a8c8f;font-weight:400}
+.demo-note {margin-top:14px;text-align:center;font-size:12px;letter-spacing:.02em;color:var(--muted)}
+/* Coleções */
+.home-section {padding-top:clamp(48px,5.4vw,90px)}
+.demo-note+.home-section {padding-top:clamp(28px,3.2vw,62px)}
+.section-title {justify-content:space-between;gap:12px;margin-bottom:26px}
+.section-title h2,.store-empty h2,.policy h1 {font-size:clamp(32px,3.3vw,53px)}
+.section-title a {gap:10px;font-weight:600;font-size:15px;color:var(--blue)}
+.product-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:clamp(16px,1.6vw,28px);row-gap:40px}
+.product-card {min-width:0;text-align:left}
+.card-image,.room-link {display:block;position:relative;border-radius:5px;overflow:hidden;background:var(--cream);isolation:isolate;aspect-ratio:1/.99}
+.card-image img,.room-link img {transition:transform .5s cubic-bezier(.2,.55,.4,1)}
+.card-caption {margin:16px 0 7px;gap:4px;align-items:flex-start;justify-content:space-between}
+.card-caption h3 {font-size:18px;letter-spacing:-.025em;font-weight:550;line-height:1.35;overflow-wrap:anywhere}
+.card-caption a:hover {color:var(--blue)}
+.card-caption .swatches {margin-top:-3px}
+.card-caption .swatches button {width:25px;height:28px}
+.card-caption .swatches i {width:15px;outline-offset:2px}
+.product-card .store-price {font-size:13px}
+.card-flag {position:absolute;top:14px;left:14px;font-size:13px;font-weight:600;background:var(--blue);color:#fff;border-radius:3px;padding:5px 9px}
+.card-flag.paused {background:#fff;color:var(--ink)}
+.card-arrow {position:absolute;bottom:14px;right:14px;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff;opacity:0;transform:translateY(10px);transition:transform .23s,opacity .23s}
+@media(hover:hover){
+  .product-card:hover .card-image img,.room-link:hover img {transform:scale(1.035)}
+  .product-card:hover .card-arrow {transform:none;opacity:1}
+}
+.rooms-grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.room-link {aspect-ratio:4/5}
+.room-link span {position:absolute;inset:auto 0 0;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:50% 18px 18px;font-size:clamp(15px,1.45vw,22px);letter-spacing:-.025em;font-weight:550;background:linear-gradient(transparent,#171410c9)}
+/* Loja e contato */
+.about-store {margin-top:clamp(65px,7vw,125px);background:var(--cream)}
+.about-store .container {display:grid;grid-template-columns:1.3fr 1fr;gap:40px;padding-block:clamp(55px,6vw,105px);align-items:center}
+.about-store h2 {margin-top:24px}
+.about-location h3{font-size:22px;font-weight:550;letter-spacing:-.035em}
+.about-location address {font-style:normal;color:var(--muted);margin:6px 0 22px}
+.about-location a {margin-top:12px;font-weight:550;color:var(--blue)}
+.about-location a:hover,.footer-links a:hover,.footer-end a:hover,.policy a {text-decoration:underline;text-underline-offset:4px}
+.store-footer {background:var(--ink);color:white}
+.footer-columns {display:grid;grid-template-columns:1fr 1.2fr auto;padding-block:58px;gap:35px;font-size:15px}
+.store-footer .store-brand img {width:184px}
+.footer-columns p {margin-top:16px;color:#dedfe6}
+.footer-links {display:flex;flex-direction:column;gap:13px}
+.footer-links a {min-height:24px}
+.footer-end {justify-content:space-between;border-top:1px solid #ffffff35;font-size:13px;padding-block:22px;gap:15px;color:#d6d6df}
+.store-empty,.policy {padding-block:80px}
+.store-empty p,.policy p {color:var(--muted);margin-top:15px}
+.store-empty .primary-link {width:fit-content;margin-top:28px}
+.policy {max-width:720px;font-size:17px;line-height:1.7}
+.policy h2 {font-size:32px;margin-top:42px}
+.policy a {color:var(--blue)}
+/* Catálogo e filtros */
+.catalog {padding-block:52px 95px}
+.catalog-heading {justify-content:space-between;gap:24px;flex-wrap:wrap}
+.catalog-heading h1 {margin-top:12px;font-size:clamp(36px,4vw,64px)}
+.catalog .search-field {width:min(100%,360px);background:white}
+.filter-rooms {margin-top:27px}
+.filter-rooms a {padding:10px 18px}
+.filter-rooms a[data-active=true] {background:var(--ink);color:white}
+.result-bar {gap:22px;margin:28px 0 22px;border-top:1px solid var(--line);padding-top:22px;font-size:15px}
+.filter-btn {display:inline-flex;align-items:center;gap:8px;border-radius:5px;border:1px solid #d4d4d4;padding:10px 15px;font-weight:550}
+.result-bar p {color:var(--muted)}
+.order-select {margin-left:auto;position:relative}
+.order-select select {appearance:none;padding:10px 24px 10px 4px;border:none;background:none;text-align:right;cursor:pointer;font-weight:500}
+.order-select svg {pointer-events:none;position:absolute;right:0}
+.filter-chips:not(:empty){margin:0 0 24px}
+.filter-chips a {background:#eeeffa;padding:7px 14px;overflow-wrap:anywhere}
+.filter-form {display:grid;gap:24px}
+.filter-form label {display:grid;gap:6px;font-size:15px;font-weight:550}
+.filter-form label.check {display:flex;align-items:center;gap:10px;font-weight:450;cursor:pointer}
+.filter-form input[type=checkbox] {height:19px;width:19px;margin:0;accent-color:var(--blue)}
+.filter-form input[type=number],.filter-form select {width:100%;border:1px solid #cecece;padding:12px 10px;background:white;border-radius:6px;font-size:16px;font-weight:400}
+.price-row {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.filter-form a {justify-self:center;font-weight:550;color:var(--blue)}
+

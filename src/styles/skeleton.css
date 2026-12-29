@@ -1,0 +1,31 @@
+/* Esqueletos de carregamento. Só aparecem se a espera passar de ~350 ms. */
+@keyframes skeleton-reveal {from {opacity:0;visibility:hidden} to {opacity:1;visibility:visible}}
+@keyframes skeleton-pulse {50% {opacity:.5}}
+@keyframes skeleton-tint {50% {background-color:#e9e5dc}}
+
+.skeleton-screen {min-height:100vh}
+.skeleton-delay {animation:skeleton-reveal .15s .35s both}
+.skeleton {display:block;background:#ece9e2;border-radius:5px;animation:skeleton-pulse 1.6s ease-in-out 20}
+.skeleton-line {height:14px;margin-top:12px;width:70%}
+.skeleton-title {height:clamp(34px,4vw,60px);width:min(100%,420px);margin-top:12px}
+.skeleton-short {width:42%}
+.skeleton-pill {height:40px;width:104px;flex:none;border-radius:24px}
+.skeleton-button {height:52px;width:100%;margin-top:24px;border-radius:7px}
+.skeleton-card {min-width:0}
+.skeleton-card .card-image {border-radius:5px}
+.skeleton-field {width:min(100%,360px);height:54px}
+.skeleton-copy {width:100%;max-width:466px;margin:auto}
+@media(max-width:760px){.skeleton-field {width:100%;height:48px}}
+
+/* A foto anterior do carrossel continua visível durante as próximas trocas. */
+.feature-photo[data-loading]::before,
+:is(.card-image,.room-link,.quick-add-preview,.gallery-photo):has(img[data-loading])::before {
+  content:"";position:absolute;inset:0;background-color:#f6f4ef;pointer-events:none;
+  animation:skeleton-reveal .15s .3s both, skeleton-tint 1.6s ease-in-out .3s 20;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .skeleton {animation:none}
+  .feature-photo[data-loading]::before,
+  :is(.card-image,.room-link,.quick-add-preview,.gallery-photo):has(img[data-loading])::before {animation:skeleton-reveal .01ms .3s both}
+}

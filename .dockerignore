@@ -1,0 +1,49 @@
+# Ambiente e segredos locais (nunca entram no contexto de build)
+.env
+.env.*
+
+# Dados locais, mídia e bancos de desenvolvimento
+.local/
+media/
+backups/
+/*.sql
+/*.dump
+/*.sqlite
+/*.db
+
+# Dependências e saídas de build
+node_modules/
+.next/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Testes e relatórios
+tests/
+playwright-report/
+test-results/
+
+# Controle de versão, IDE, documentação e arquivos Docker
+.git/
+.gitignore
+.project/
+docs/
+entrega/
+README.md
+Dockerfile
+.dockerignore
+compose.yaml
+compose.*.yaml
+docker-compose*.yml
+docker-compose*.yaml
+.vscode/
+.idea/
+.cursor/
+
+# Logs e arquivos temporários do sistema
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+tmp/
+temp/
