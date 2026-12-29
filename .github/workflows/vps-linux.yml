@@ -1,0 +1,33 @@
+name: Compilar catálogo Linux
+on:
+  push:
+    branches: [deploy-build/aab4603]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      PAYLOAD_PUSH: "false"
+      DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build
+      SITE_URL: http://127.0.0.1:3000
+      DEMO_MODE: "true"
+      MEDIA_DIR: /tmp/sfc-build-media
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: PAYLOAD_SECRET="$(openssl rand -hex 32)" npm run build
+      - run: tar --exclude=.next/cache -czf sfc-next-linux.tar.gz .next
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sfc-next-linux-aab4603
+          path: sfc-next-linux.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
