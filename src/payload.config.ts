@@ -31,6 +31,7 @@ export default buildConfig({
     components: {
       graphics: { Logo: '@/cms/Brand#Logo', Icon: '@/cms/Brand#Icon' },
       beforeLogin: ['@/cms/AdminLoginIntro#AdminLoginIntro'],
+      beforeNavLinks: ['@/cms/AdminNavigation#AdminNavigation'],
       views: { dashboard: { Component: '@/cms/Dashboard#Dashboard' } },
     },
     dateFormat: 'dd/MM/yyyy HH:mm',

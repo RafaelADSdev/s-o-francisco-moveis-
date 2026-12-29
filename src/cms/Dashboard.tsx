@@ -1,180 +1,154 @@
-import {
-  ArrowRight,
-  ArrowUpRight,
-  ChevronRight,
-  FilePenLine,
-  Files,
-  Plus,
-  Sofa,
-} from 'lucide-react'
+import { ArrowDownRight, ArrowLeftRight, ArrowRight, ArrowUpRight, ClipboardList, ImageIcon, LayoutGrid, Plus, Search, Sofa } from 'lucide-react'
 import type { AdminViewServerProps } from 'payload'
 import { demo } from '@/lib/urls'
 
-type RecentProduct = {
-  id: number | string
-  name?: string
-  sku?: string
-  photos?: { filename?: string }[]
-  _status: 'published' | 'draft'
-  updatedAt: string
-}
-
-const updated = new Intl.DateTimeFormat('pt-BR', {
-  dateStyle: 'short',
-  timeStyle: 'short',
-  timeZone: 'America/Sao_Paulo',
+const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+const weekday = new Intl.DateTimeFormat('pt-BR', {
+  dateStyle: 'full',
+  timeZone: 'America/Recife',
 })
 
-function Shortcut({
-  href,
-  label,
-  icon: Icon,
-  count,
-}: {
-  href: string
-  label: string
-  icon: typeof Sofa
-  count?: number
-}) {
-  return (
-    <a href={href} className="sf-home__shortcut">
-      <Icon size={21} aria-hidden="true" />
-      {label}
-      <strong>{count == null ? <small>Indisponível</small> : count.toLocaleString('pt-BR')}</strong>
-      <ArrowRight size={18} aria-hidden="true" />
-    </a>
-  )
+type ProductRow = {
+  id: string | number
+  name?: string
+  sku?: string
+  price?: number
+  featured?: boolean
+  photos?: { filename?: string }[]
+  _status?: 'published' | 'draft'
+}
+
+const number = (value?: number) => value?.toLocaleString('pt-BR') ?? '—'
+const photo = (item?: ProductRow) => {
+  const value = item?.photos?.[0]?.filename
+  return value ? '/api/media/file/' + encodeURIComponent(value) : undefined
 }
 
 export async function Dashboard({ initPageResult }: AdminViewServerProps) {
   const { req, permissions } = initPageResult
   const { payload } = req
-  const access = permissions.collections
-  const products = `${payload.config.routes.admin}/collections/products`
-  const quotes = `${payload.config.routes.admin}/collections/quotes`
-  const options = { req, overrideAccess: false }
-
-  // A última revisão pode ser um rascunho mesmo com uma versão publicada na loja.
-  const [recent, drafts, budgets] = await Promise.allSettled([
-    access?.products?.read &&
-      payload.find({
-        ...options,
-        collection: 'products',
-        draft: true,
-        depth: 1,
-        limit: 5,
-        sort: '-updatedAt',
-        select: { name: true, sku: true, photos: true, _status: true, updatedAt: true },
-        populate: { media: { filename: true } },
-      }),
-    access?.products?.read &&
-      payload.find({
-        ...options,
-        collection: 'products',
-        draft: true,
-        depth: 0,
-        limit: 1,
-        select: { id: true },
-        where: { _status: { equals: 'draft' } },
-      }),
-    access?.quotes?.read && payload.count({ ...options, collection: 'quotes' }),
+  const productAccess = permissions.collections?.products
+  const canReadQuotes = Boolean(permissions.collections?.quotes?.read)
+  const admin = payload.config.routes.admin
+  const products = admin + '/collections/products'
+  const quotes = admin + '/collections/quotes'
+  const drafts = products + '?where[or][0][and][0][_status][equals]=draft'
+  const pending = quotes + '?where[or][0][and][0][status][equals]=generated'
+  const query = { req, overrideAccess: false as const }
+  const [productList, draftList, quoteList, featureList] = await Promise.allSettled([
+    productAccess?.read && payload.find({
+      ...query, collection: 'products', draft: true, depth: 1, limit: 5,
+      sort: '-updatedAt',
+      select: { name: true, sku: true, price: true, featured: true, photos: true, _status: true },
+      populate: { media: { filename: true } },
+    }),
+    productAccess?.read && payload.find({
+      ...query, collection: 'products', draft: true, depth: 0, limit: 1,
+      select: { id: true }, where: { _status: { equals: 'draft' } },
+    }),
+    canReadQuotes && payload.find({
+      ...query, collection: 'quotes', depth: 0, limit: 3, sort: '-createdAt',
+      select: { code: true }, where: { status: { equals: 'generated' } },
+    }),
+    productAccess?.read && payload.find({
+      ...query, collection: 'products', depth: 1, limit: 1, sort: 'position',
+      select: { photos: true }, populate: { media: { filename: true } },
+      where: { and: [{ featured: { equals: true } }, { _status: { equals: 'published' } }] },
+    }),
   ])
-  const latest = recent.status === 'fulfilled' ? recent.value : undefined
+  const catalog = productList.status === 'fulfilled' && productList.value || undefined
+  const draftCount = draftList.status === 'fulfilled' && draftList.value ? draftList.value.totalDocs : undefined
+  const queue = quoteList.status === 'fulfilled' && quoteList.value || undefined
+  const recent = catalog?.docs as ProductRow[] | undefined
+  const feature = featureList.status === 'fulfilled' && featureList.value || undefined
+  const cover = photo(feature?.docs[0] as ProductRow | undefined)
 
   return (
-    <main className="sf-home">
-      <header className="sf-home__header">
-        <div>
-          <p>São Francisco Móveis</p>
-          <h1>Visão geral</h1>
-          {demo && <small>Catálogo de demonstração · Valores ilustrativos</small>}
-        </div>
-        <div className="sf-home__actions">
-          {access?.products?.create && (
-            <a className="sf-home__create" href={`${products}/create`}>
-              <Plus size={18} aria-hidden="true" /> Novo produto
-            </a>
-          )}
-          <a href="/" target="_blank" rel="noreferrer" aria-label="Ver vitrine em nova aba">
-            Ver vitrine <ArrowUpRight size={17} aria-hidden="true" />
-          </a>
-        </div>
+    <main className="sf-control" id="sf-admin-content">
+      <header className="sf-control__top">
+        <span><LayoutGrid size={16} aria-hidden="true" /> Painel da loja</span>
+        <time dateTime={new Date().toISOString()}>{weekday.format(new Date())}</time>
       </header>
 
-      {(access?.products?.read || access?.quotes?.read) && (
-        <nav className="sf-home__summary" aria-label="Resumo e atalhos">
-          {access.products?.read && (
-            <>
-              <Shortcut href={products} label="Produtos" count={latest?.totalDocs} icon={Sofa} />
-              <Shortcut
-                href={`${products}?where[or][0][and][0][_status][equals]=draft`}
-                label="Rascunhos"
-                count={drafts.status === 'fulfilled' ? drafts.value?.totalDocs : undefined}
-                icon={FilePenLine}
-              />
-            </>
-          )}
-          {access.quotes?.read && (
-            <Shortcut
-              href={quotes}
-              label="Orçamentos"
-              count={budgets.status === 'fulfilled' ? budgets.value?.totalDocs : undefined}
-              icon={Files}
-            />
-          )}
-        </nav>
-      )}
-
-      {access?.products?.read && (
-        <section aria-labelledby="sf-recent">
-          <div className="sf-home__title">
-            <h2 id="sf-recent">Produtos recentes</h2>
-            <a href={products}>
-              Ver todos <ArrowRight size={16} aria-hidden="true" />
+      <section className="sf-control__hero" aria-labelledby="sf-control-title">
+        {cover && <img className="sf-control__cover" src={cover} alt="" fetchPriority="high" />}
+        <div className="sf-control__intro">
+          {demo && <p className="sf-control__demo">Demonstração</p>}
+          <h1 id="sf-control-title">Central da loja</h1>
+          <p>Encontre um móvel, atualize o catálogo e acompanhe os orçamentos.</p>
+          <div className="sf-control__actions">
+            {productAccess?.create && <a className="sf-control__new" href={products + '/create'}>
+              <Plus size={19} aria-hidden="true" /> Novo produto
+            </a>}
+            <a href="/" target="_blank" rel="noreferrer" aria-label="Ver vitrine em nova aba">
+              Ver vitrine <ArrowUpRight size={17} aria-hidden="true" />
             </a>
           </div>
-          {!latest ? (
-            <p>
-              Não foi possível carregar os produtos recentes. <a href={products}>Abrir produtos</a>
-            </p>
-          ) : !latest.docs.length ? (
-            <p>Nenhum produto cadastrado.</p>
-          ) : (
-            <ul className="sf-home__list">
-              {(latest.docs as RecentProduct[]).map((product) => {
-                const filename = product.photos?.[0]?.filename
-                const published = product._status === 'published'
-                return (
-                  <li key={product.id}>
-                    <a className="sf-home__row" href={`${products}/${product.id}`}>
-                      {filename && (
-                        <img
-                          src={`/api/media/file/${encodeURIComponent(filename)}`}
-                          width="64"
-                          height="52"
-                          loading="lazy"
-                          alt=""
-                        />
-                      )}
-                      <span className="sf-home__name">
-                        {product.name || `Produto #${product.id}`}
-                        {product.sku && <small>{product.sku}</small>}
-                      </span>
-                      <time dateTime={product.updatedAt}>
-                        {updated.format(new Date(product.updatedAt))}
-                      </time>
-                      <span className="sf-home__status" data-published={published}>
-                        {published ? 'Publicado' : 'Rascunho'}
-                      </span>
-                      <ChevronRight size={17} aria-hidden="true" />
-                    </a>
-                  </li>
-                )
+        </div>
+      </section>
+
+      <nav className="sf-control__stats" aria-label="Resumo do painel">
+        {productAccess?.read && <>
+          <a href={products}><Sofa aria-hidden="true" /><span>Produtos cadastrados</span><strong>{number(catalog?.totalDocs)}</strong><ArrowDownRight aria-hidden="true" /></a>
+          <a href={drafts}><ArrowLeftRight aria-hidden="true" /><span>Rascunhos de produtos</span><strong>{number(draftCount)}</strong><ArrowDownRight aria-hidden="true" /></a>
+        </>}
+        {canReadQuotes && <a href={pending}><ClipboardList aria-hidden="true" /><span>Novos orçamentos</span><strong>{number(queue?.totalDocs)}</strong><ArrowDownRight aria-hidden="true" /></a>}
+      </nav>
+
+      <div className="sf-control__workspace">
+        {productAccess?.read && <section className="sf-control__products" aria-labelledby="sf-control-products">
+          <header>
+            <div>
+              <h2 id="sf-control-products">Gerenciar produtos</h2>
+              <p>Os últimos móveis atualizados na loja.</p>
+            </div>
+            <a className="sf-control__more" href={products}>Todos os produtos <ArrowRight size={16} aria-hidden="true" /></a>
+          </header>
+          <form className="sf-control__search" action={products} role="search" aria-label="Buscar produtos">
+            <Search size={18} aria-hidden="true" />
+            <label htmlFor="sf-product-search" className="sf-control__sr">Nome, código ou material do produto</label>
+            <input id="sf-product-search" name="search" type="search" placeholder="Busque por nome, código ou material" maxLength={120} />
+            <button type="submit">Buscar</button>
+          </form>
+          {recent?.length ? <>
+            <div className="sf-control__columns" aria-hidden="true"><span>Produto</span><span>Preço normal</span><span>Situação</span><span /></div>
+            <ul className="sf-control__rows">
+              {recent.map(item => {
+                const src = photo(item)
+                return <li key={item.id}>
+                  <a className="sf-control__row" href={products + '/' + item.id} aria-label={'Editar ' + (item.name || 'produto')}>
+                    <span className="sf-control__item">
+                      <span className="sf-control__thumb">{src
+                        ? <img src={src} loading="lazy" alt="" />
+                        : <ImageIcon size={18} aria-hidden="true" />}</span>
+                      <span><strong>{item.name || 'Produto sem nome'}</strong><small>{item.sku}{item.featured ? ' · Destaque' : ''}</small></span>
+                    </span>
+                    <span className="sf-control__price">{typeof item.price === 'number' ? money.format(item.price) : '—'}</span>
+                    <span className="sf-control__status" data-live={item._status === 'published'}>
+                      {item._status === 'published' ? 'Publicado' : 'Rascunho'}
+                    </span>
+                    <span className="sf-control__edit">Editar <ArrowRight size={15} aria-hidden="true" /></span>
+                  </a>
+                </li>
               })}
             </ul>
-          )}
-        </section>
-      )}
+          </> : <p className="sf-control__empty">
+            {recent ? 'Nenhum produto cadastrado.' : 'Não foi possível carregar os produtos recentes.'}
+          </p>}
+        </section>}
+
+        {canReadQuotes && <section className="sf-control__quotes" aria-labelledby="sf-control-quotes">
+          <span className="sf-control__quote-icon"><ClipboardList size={22} aria-hidden="true" /></span>
+          <h2 id="sf-control-quotes">Fila de orçamentos</h2>
+          <p>Orçamentos registrados que aguardam atendimento.</p>
+          {queue?.docs.length ? <ul>
+            {queue.docs.map(item => <li key={item.id}>
+              <a href={quotes + '/' + item.id}>{String(item.code || 'Orçamento')} <ArrowRight size={15} aria-hidden="true" /></a>
+            </li>)}
+          </ul> : <p className="sf-control__empty">{queue ? 'Nenhum orçamento novo.' : 'Fila temporariamente indisponível.'}</p>}
+          <a className="sf-control__more" href={quotes}>Abrir atendimento <ArrowRight size={16} aria-hidden="true" /></a>
+        </section>}
+      </div>
     </main>
   )
 }

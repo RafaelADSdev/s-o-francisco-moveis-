@@ -8,6 +8,7 @@ import { CatalogFeed as CatalogFeed_c6e9e0b3ea253121e240020a067b9d43 } from '@/c
 import { Icon as Icon_03005f48a8a267383b90e01e07636fa0 } from '@/cms/Brand'
 import { Logo as Logo_03005f48a8a267383b90e01e07636fa0 } from '@/cms/Brand'
 import { AdminLoginIntro as AdminLoginIntro_efdaff93af1f92258c73b89896d1762d } from '@/cms/AdminLoginIntro'
+import { AdminNavigation as AdminNavigation_96cd467914bfd5753ddaab3552da0df3 } from '@/cms/AdminNavigation'
 import { Dashboard as Dashboard_8eee0cb560a2243f4ca1e5a3a05c3847 } from '@/cms/Dashboard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
@@ -23,6 +24,7 @@ export const importMap = {
   "@/cms/Brand#Icon": Icon_03005f48a8a267383b90e01e07636fa0,
   "@/cms/Brand#Logo": Logo_03005f48a8a267383b90e01e07636fa0,
   "@/cms/AdminLoginIntro#AdminLoginIntro": AdminLoginIntro_efdaff93af1f92258c73b89896d1762d,
+  "@/cms/AdminNavigation#AdminNavigation": AdminNavigation_96cd467914bfd5753ddaab3552da0df3,
   "@/cms/Dashboard#Dashboard": Dashboard_8eee0cb560a2243f4ca1e5a3a05c3847,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }
