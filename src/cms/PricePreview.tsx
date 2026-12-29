@@ -13,25 +13,41 @@ export function PricePreview() {
     // A prévia usa o cálculo da vitrine. O produto ainda pode não ter ID.
     options = toProduct({ ...data, id: data.id || 1 }, 10).options
   } catch {
-    return <p>Preencha o nome, o endereço, o código, o ambiente e os preços para ver os valores finais.</p>
+    return (
+      <section className="sf-price-preview" aria-label="Prévia dos preços">
+        <h3>Prévia dos preços</h3>
+        <p>
+          Preencha o nome, o endereço, o código, o ambiente e os preços para ver os valores finais.
+        </p>
+      </section>
+    )
   }
   return (
-    <section className="sf-prices" aria-label="Prévia dos preços">
-      <strong>Preços vigentes agora</strong>
-      {options.map((option) => (
-        <div key={option.sku}>
-          <strong>
-            {option.sku}
-            {option.promo ? ' · Promoção' : ''}
-          </strong>
-          <p>
-            Pix <b>{brl(option.pix)}</b>
-          </p>
-          <p>
-            Cartão <b>{brl(option.card)}</b>
-          </p>
-        </div>
-      ))}
+    <section className="sf-price-preview" aria-label="Prévia dos preços">
+      <h3>Preços vigentes agora</h3>
+      <ul>
+        {options.map((option) => (
+          <li key={option.sku}>
+            <div className="sf-price-preview__option">
+              <div>
+                <strong>{option.label || 'Opção única'}</strong>
+                <span>Código {option.sku}</span>
+              </div>
+              {option.promo ? <span className="sf-price-preview__promo">Promoção</span> : null}
+            </div>
+            <dl>
+              <div>
+                <dt>Pix</dt>
+                <dd>{brl(option.pix)}</dd>
+              </div>
+              <div>
+                <dt>Cartão</dt>
+                <dd>{brl(option.card)}</dd>
+              </div>
+            </dl>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

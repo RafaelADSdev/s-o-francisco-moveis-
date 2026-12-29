@@ -30,7 +30,8 @@ export default buildConfig({
     meta: { titleSuffix: ' · São Francisco Móveis', icons: [{ url: '/identidade/simbolo.svg' }] },
     components: {
       graphics: { Logo: '@/cms/Brand#Logo', Icon: '@/cms/Brand#Icon' },
-      beforeDashboard: ['@/cms/Brand#Welcome'],
+      beforeLogin: ['@/cms/AdminLoginIntro#AdminLoginIntro'],
+      views: { dashboard: { Component: '@/cms/Dashboard#Dashboard' } },
     },
     dateFormat: 'dd/MM/yyyy HH:mm',
   },

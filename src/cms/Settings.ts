@@ -43,7 +43,7 @@ export const Settings: GlobalConfig = {
   label: 'Configurações da loja',
   admin: {
     group: 'Administração',
-    description: 'O carrinho abre uma conversa com o WhatsApp comercial, inclusive na demonstração. O cliente revisa e envia a mensagem.',
+    description: 'Gerencie o contato da loja, o parcelamento padrão e a validade dos orçamentos.',
   },
   access: { read: adminOnly, update: adminOnly },
   fields: [
@@ -52,22 +52,30 @@ export const Settings: GlobalConfig = {
     { name: 'testWhatsapp', type: 'text', hidden: true },
     installments(true),
     {
-      name: 'metaCatalog', type: 'checkbox', defaultValue: false,
-      label: 'Disponibilizar o catálogo para a Meta',
-      admin: { description:'Quando ativado em produção, gera uma lista pública atualizada com os móveis publicados. É necessário programar a importação no Gerenciador de Comércio.' },
-    },
-    { name: 'metaHelp', type: 'ui', admin: { components: { Field:'@/cms/CatalogFeed#CatalogFeed' } } },
-    {
       name: 'quoteDays',
       label: 'Validade dos novos orçamentos em dias',
       type: 'number',
       required: true,
       defaultValue: 7,
       min: 1,
-      admin: { step: 1 },
+      admin: { step: 1, description: 'Após esse prazo, o link com as fotos deixa de abrir. A configuração vale para os próximos orçamentos.' },
       validate: (value: number | null | undefined) =>
         (value != null && Number.isSafeInteger(value) && value >= 1) ||
         'Informe uma quantidade inteira de dias maior que zero.',
+    },
+    {
+      type: 'collapsible',
+      label: 'Integração com a Meta',
+      fields: [
+        {
+          name: 'metaCatalog',
+          type: 'checkbox',
+          defaultValue: false,
+          label: 'Disponibilizar o catálogo para a Meta',
+          admin: { description: 'Em produção, habilita o arquivo público com os móveis publicados. O envio é agendado no Gerenciador de Comércio.' },
+        },
+        { name: 'metaHelp', type: 'ui', admin: { components: { Field: '@/cms/CatalogFeed#CatalogFeed' } } },
+      ],
     },
   ],
 }

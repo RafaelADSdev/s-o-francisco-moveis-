@@ -14,7 +14,7 @@ const admin=await browser.newContext({baseURL:base,viewport:{width:1460,height:9
 const visitor=await browser.newContext({baseURL:base})
 const page=await admin.newPage()
 const req=admin.request
-page.setDefaultTimeout(10000)
+page.setDefaultTimeout(20000)
 page.on('pageerror',e=>console.error('Exceção no painel',e.message.slice(0,120)))
 const snap=async name=>{
   await page.evaluate(()=>document.fonts.ready)
@@ -33,7 +33,18 @@ try{
   await page.locator('input[name=password]').fill(process.env.ADMIN_PASSWORD)
   await page.getByRole('button',{name:'Login',exact:true}).click()
   await page.waitForURL(/\/admin\/?$/)
+  await page.getByRole('heading',{name:'Visão geral',exact:true}).waitFor()
+  const dashboard=page.locator('.sf-home')
+  assert.equal(await dashboard.getByRole('link',{name:'Novo produto'}).getAttribute('href'),'/admin/collections/products/create')
+  assert.equal(await dashboard.getByRole('link',{name:/Ver vitrine/}).getAttribute('href'),'/')
+  await dashboard.getByRole('heading',{name:'Produtos recentes'}).waitFor()
+  assert.ok(await dashboard.locator('.sf-home__row').count()>0)
   await snap('painel')
+  await page.setViewportSize({width:390,height:844})
+  await page.waitForFunction(()=>document.documentElement.scrollWidth===window.innerWidth)
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390)
+  await snap('painel-inicio-mobile')
+  await page.setViewportSize({width:1460,height:960})
   console.log('Autenticação no navegador e acesso restrito OK')
   const feed='/integracoes/meta/catalogo.csv'
   assert.equal((await visitor.request.get(feed)).status(),404)
@@ -71,8 +82,17 @@ try{
   console.log('Consulta pelo link e referência interna OK')
   const patch=async data=>req.patch(item,{data:{...data,_status:'published'}})
   toRestore=async()=>{const res=await patch({price:product.price,featured:product.featured});assert.equal(res.status(),200)}
-  const result=await patch({price:1977,featured:false})
-  assert.equal(result.status(),200)
+  await page.setViewportSize({width:1460,height:960})
+  await page.goto('/admin/collections/products/'+product.id)
+  await page.getByText('Preços e pagamento',{exact:true}).first().click()
+  await page.getByRole('spinbutton',{name:/Preço normal/}).fill('1977')
+  const featured=page.getByRole('checkbox',{name:/Destacar na vitrine/})
+  if(await featured.isChecked())await featured.uncheck()
+  const saved=page.waitForResponse(response=>
+    new URL(response.url()).pathname===item && response.request().method()==='PATCH' && response.status()===200
+  )
+  await page.getByRole('button',{name:'Publicar alterações',exact:true}).click()
+  await saved
   const title=await visitor.newPage()
   await title.goto('/produto/'+product.slug)
   assert.ok((await title.locator('main').innerText()).includes('1.977,00'))

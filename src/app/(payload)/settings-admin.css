@@ -1,0 +1,41 @@
+@layer payload {
+  .sf-feed-preview {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    margin-block: 1.5rem;
+    padding: clamp(1rem, 3vw, 1.75rem);
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: 12px;
+    background: var(--theme-elevation-50);
+  }
+
+  .sf-feed-preview h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.35;
+  }
+
+  .sf-feed-preview p {
+    margin: .25rem 0 0;
+    color: var(--theme-elevation-700);
+  }
+
+  .sf-feed-preview__address {
+    display: grid;
+    gap: .375rem;
+    min-width: 0;
+  }
+
+  .sf-feed-preview code { overflow-wrap: anywhere; }
+
+  .sf-feed-preview a {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 44px;
+    color: var(--sf-accent);
+    font-weight: 650;
+    text-underline-offset: .2em;
+  }
+}

@@ -18,7 +18,7 @@ export const Quotes: CollectionConfig = {
     listSearchableFields: ['code', 'token'],
     defaultColumns: ['code', 'status', 'data', 'createdAt', 'expiresAt', 'revoked'],
     description:
-      'Busque pela parte final do link recebido no WhatsApp, depois de /o/, ou pela referência interna. Marque o início do atendimento quando a mensagem chegar.',
+      'Busque pelo código final do link do WhatsApp (depois de /o/) ou pela referência interna. Atualize o andamento em "Atendimento" quando a mensagem chegar.',
   },
   access: { create: deny, read: staff, update: adminOnly, delete: deny },
   hooks: {
@@ -35,13 +35,26 @@ export const Quotes: CollectionConfig = {
     ],
   },
   fields: [
-    { ...frozen, name: 'code', type: 'text', label: 'Referência interna', unique: true },
     { ...frozen, name: 'token', type: 'text', unique: true, admin: { hidden: true } },
     { ...frozen, name: 'requestKey', type: 'text', unique: true, admin: { hidden: true } },
     {
       name: 'summary',
       type: 'ui',
-      admin: { components: { Field: '@/cms/QuoteSummary#QuoteSummary' } },
+      admin: {
+        components: { Field: '@/cms/QuoteSummary#QuoteSummary' },
+      },
+    },
+    {
+      ...frozen,
+      name: 'code',
+      type: 'text',
+      label: 'Referência interna',
+      unique: true,
+      admin: {
+        ...frozen.admin,
+        position: 'sidebar',
+        description: 'Código interno para conferência pela equipe.',
+      },
     },
     {
       name: 'status',
@@ -49,7 +62,11 @@ export const Quotes: CollectionConfig = {
       type: 'select',
       required: true,
       defaultValue: 'generated',
-      admin: { position: 'sidebar', components: { Cell: '@/cms/Cells#StatusCell' } },
+      admin: {
+        position: 'sidebar',
+        description: 'Atualize conforme a conversa avançar.',
+        components: { Cell: '@/cms/Cells#StatusCell' },
+      },
       options: [
         { label: 'Gerado', value: 'generated' },
         { label: 'Em atendimento', value: 'contact' },
@@ -65,6 +82,7 @@ export const Quotes: CollectionConfig = {
       admin: {
         ...frozen.admin,
         position: 'sidebar',
+        description: 'Prazo automático de exibição do link público.',
         date: { pickerAppearance: 'dayAndTime', displayFormat: 'dd/MM/yyyy HH:mm' },
       },
     },
@@ -73,13 +91,21 @@ export const Quotes: CollectionConfig = {
       label: 'Revogar link público',
       type: 'checkbox',
       defaultValue: false,
-      admin: { position: 'sidebar' },
+      admin: {
+        position: 'sidebar',
+        description: 'Bloqueia o acesso ao link /o/ pelo cliente.',
+      },
     },
     {
       name: 'notes',
       label: 'Observações internas',
       type: 'textarea',
-      admin: { description: 'Registre o andamento sem incluir dados pessoais do cliente.' },
+      admin: {
+        className: 'sf-quote-notes',
+        rows: 4,
+        placeholder: 'Ex.: estoque confirmado, aguardando retorno sobre frete...',
+        description: 'Registre o andamento sem incluir dados pessoais do cliente.',
+      },
     },
     {
       label: 'Registro original',

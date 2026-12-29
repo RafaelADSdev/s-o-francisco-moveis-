@@ -1,0 +1,113 @@
+/* Prévia de preços e rótulo de variação. Os tokens --sf-* vêm de admin.css. */
+@layer payload {
+  .sf-price-preview {
+    padding: 1rem;
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: 0.75rem;
+    background: var(--sf-surface, var(--theme-elevation-50));
+    color: var(--theme-text);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .sf-price-preview h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .sf-price-preview p {
+    margin: 0.5rem 0 0;
+    color: var(--sf-muted, var(--theme-elevation-650));
+    line-height: 1.5;
+  }
+
+  .sf-price-preview ul {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sf-price-preview li {
+    padding: 0.875rem;
+    border: 1px solid var(--theme-elevation-100);
+    border-radius: 0.5rem;
+    background: var(--theme-bg);
+  }
+
+  .sf-price-preview__option {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .sf-price-preview__option strong,
+  .sf-price-preview__option div > span {
+    display: block;
+    line-height: 1.4;
+  }
+
+  .sf-price-preview__option div > span {
+    color: var(--sf-muted, var(--theme-elevation-650));
+    font-size: 0.875rem;
+  }
+
+  .sf-price-preview__promo {
+    padding: 0.125rem 0.5rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    color: var(--sf-accent, var(--theme-text));
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .sf-price-preview dl {
+    display: grid;
+    gap: 0.375rem;
+    margin: 0.75rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--theme-elevation-100);
+  }
+
+  .sf-price-preview dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .sf-price-preview dt {
+    color: var(--sf-muted, var(--theme-elevation-650));
+  }
+
+  .sf-price-preview dd {
+    margin: 0;
+    color: var(--sf-accent, var(--theme-text));
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  .sf-variant-label {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.125rem 0.5rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .sf-variant-label__name {
+    font-weight: 600;
+  }
+
+  .sf-variant-label__sku {
+    color: var(--sf-muted, var(--theme-elevation-650));
+    font-size: 0.875em;
+  }
+}
