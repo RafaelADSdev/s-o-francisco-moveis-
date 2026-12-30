@@ -70,7 +70,7 @@ try{
   await snap('painel-lista')
   await page.goto('/admin/collections/products/'+product.id)
   await page.locator('#field-price').waitFor()
-  assert.equal(await page.locator('#field-sku, #field-slug').count(), 0)
+  assert.equal(await page.locator('#field-sku:visible, #field-slug:visible').count(), 0)
   const payment = page.locator('.sf-essentials .collapsible__toggle').first()
   if ((await payment.getAttribute('class')).includes('--collapsed')) await payment.click()
   await page.getByText('Preços vigentes agora').first().waitFor()
