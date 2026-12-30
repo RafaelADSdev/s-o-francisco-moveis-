@@ -29,6 +29,7 @@ export default buildConfig({
     importMap: { baseDir: path.resolve('src') },
     meta: { titleSuffix: ' · São Francisco Móveis', icons: [{ url: '/identidade/simbolo.svg' }] },
     components: {
+      actions: ['@/cms/ThemeToggle#ThemeToggle'],
       graphics: { Logo: '@/cms/Brand#Logo', Icon: '@/cms/Brand#Icon' },
       beforeLogin: ['@/cms/AdminLoginIntro#AdminLoginIntro'],
       beforeNavLinks: ['@/cms/AdminNavigation#AdminNavigation'],

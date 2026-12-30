@@ -11,14 +11,26 @@ export function PricePreview() {
   let options
   try {
     // A prévia usa o cálculo da vitrine. O produto ainda pode não ter ID.
-    options = toProduct({ ...data, id: data.id || 1 }, 10).options
+    options = toProduct(
+      {
+        ...data,
+        sku: data.sku || 'preview',
+        slug: data.slug || 'preview',
+        variants: (Array.isArray(data.variants) ? data.variants : []).map(
+          (row: { sku?: string }, i: number) => ({
+            ...row,
+            sku: row.sku || 'preview-' + i,
+          }),
+        ),
+        id: data.id || 1,
+      },
+      10,
+    ).options
   } catch {
     return (
       <section className="sf-price-preview" aria-label="Prévia dos preços">
         <h3>Prévia dos preços</h3>
-        <p>
-          Preencha o nome, o endereço, o código, o ambiente e os preços para ver os valores finais.
-        </p>
+        <p>Preencha os dados do produto para ver os preços.</p>
       </section>
     )
   }
@@ -31,7 +43,6 @@ export function PricePreview() {
             <div className="sf-price-preview__option">
               <div>
                 <strong>{option.label || 'Opção única'}</strong>
-                <span>Código {option.sku}</span>
               </div>
               {option.promo ? <span className="sf-price-preview__promo">Promoção</span> : null}
             </div>
