@@ -69,7 +69,10 @@ try{
   await page.getByText('Sofá de 3 lugares').first().waitFor()
   await snap('painel-lista')
   await page.goto('/admin/collections/products/'+product.id)
-  await page.getByText('Preços e pagamento',{exact:true}).first().click()
+  await page.locator('#field-price').waitFor()
+  assert.equal(await page.locator('#field-sku, #field-slug').count(), 0)
+  const payment = page.locator('.sf-essentials .collapsible__toggle').first()
+  if ((await payment.getAttribute('class')).includes('--collapsed')) await payment.click()
   await page.getByText('Preços vigentes agora').first().waitFor()
   await snap('painel-precos')
   console.log('Formulário e prévia de preços OK')
@@ -88,8 +91,7 @@ try{
   toRestore=async()=>{const res=await patch({price:product.price,featured:product.featured});assert.equal(res.status(),200)}
   await page.setViewportSize({width:1460,height:960})
   await page.goto('/admin/collections/products/'+product.id)
-  await page.getByText('Preços e pagamento',{exact:true}).first().click()
-  await page.getByRole('spinbutton',{name:/Preço normal/}).fill('1977')
+  await page.locator('#field-price').fill('1977')
   const featured=page.getByRole('checkbox',{name:/Destacar na vitrine/})
   if(await featured.isChecked())await featured.uncheck()
   const saved=page.waitForResponse(response=>

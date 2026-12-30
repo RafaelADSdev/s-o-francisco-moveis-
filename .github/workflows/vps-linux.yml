@@ -1,7 +1,7 @@
 name: Compilar catálogo Linux
 on:
   push:
-    branches: [deploy-build/seo-20261229-224545]
+    branches: [deploy-build/editor-eb7647e]
 permissions:
   contents: read
 jobs:
@@ -26,7 +26,7 @@ jobs:
       - run: tar --exclude=.next/cache -czf sfc-next-linux.tar.gz .next
       - uses: actions/upload-artifact@v4
         with:
-          name: sfc-next-linux-seo-20261229-224545
+          name: sfc-next-linux-editor-eb7647e
           path: sfc-next-linux.tar.gz
           if-no-files-found: error
           retention-days: 1

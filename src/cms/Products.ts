@@ -3,7 +3,9 @@ import { rooms } from '@/lib/model'
 import { adminOnly, staff } from './access'
 import { installments } from './Settings'
 
-function requiredText(name: string, label: string, unique = false, description?: string): TextField {
+type SingleTextField = Extract<TextField, { hasMany?: false }>
+
+function requiredText(name: string, label: string, unique = false, description?: string): SingleTextField {
   return {
     name,
     label,
@@ -13,6 +15,18 @@ function requiredText(name: string, label: string, unique = false, description?:
     ...(description ? { admin: { description } } : {}),
     hooks: { beforeValidate: [({ value }) => (typeof value === 'string' ? value.trim() : value)] },
   }
+}
+
+function identifier(name: 'slug' | 'sku', unique = true): SingleTextField {
+  return {
+    ...requiredText(name, name === 'slug' ? 'Endereço' : 'Código', unique),
+    disableDuplicate: true,
+    admin: { hidden: true },
+  }
+}
+
+function section(label: string, fields: Field[]): Field {
+  return { type: 'collapsible', label, admin: { initCollapsed: true, className: 'sf-extra' }, fields }
 }
 
 const stock: SelectField = {
@@ -105,7 +119,7 @@ const variants: Field = {
     const seen = new Set<string>()
     for (const row of rows ?? []) {
       const sku = (row as { sku?: string })?.sku
-      if (typeof sku !== 'string' || !sku.trim()) return 'Informe o código de cada variação.'
+      if (typeof sku !== 'string' || !sku.trim()) continue
       const key = sku.trim().toUpperCase()
       if (seen.has(key)) return 'Código de variação repetido: ' + sku
       seen.add(key)
@@ -116,7 +130,7 @@ const variants: Field = {
     {
       type: 'row',
       fields: [
-        requiredText('sku', 'Código da variação (SKU)', false, 'Não repita o código em outra variação.'),
+        identifier('sku', false),
         { ...stock, admin: { description: 'Vale só para esta variação.' } },
       ],
     },
@@ -172,57 +186,158 @@ export const Products: CollectionConfig = {
   admin: {
     group: 'Catálogo',
     useAsTitle: 'name',
-    description: 'Salvar rascunho guarda sem mostrar na vitrine. Publicar atualiza o site.',
     listSearchableFields: ['name', 'sku', 'category', 'manufacturer', 'material', 'variants.sku'],
-    defaultColumns: ['name', 'sku', 'price', 'promoPrice', 'stock', '_status', 'featured'],
+    defaultColumns: ['name', 'price', 'promoPrice', 'stock', '_status', 'featured'],
     pagination: { defaultLimit: 25, limits: [10, 25, 50, 100] },
+  },
+  hooks: {
+    beforeValidate: [
+      ({ data, originalDoc }) => {
+        if (!data) return data
+        const token = () => crypto.randomUUID().replaceAll('-', '').slice(0, 12)
+        const sku = () => 'SF-' + token().toUpperCase()
+        data.sku = data.sku?.trim() || originalDoc?.sku || sku()
+        const base = String(data.name || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '')
+        data.slug = data.slug || originalDoc?.slug || (base || 'produto') + '-' + token()
+        for (const row of data.variants ?? []) {
+          const saved =
+            row.id && originalDoc?.variants?.find((item: { id: string }) => item.id === row.id)
+          row.sku = row.sku?.trim() || saved?.sku || sku()
+        }
+        return data
+      },
+    ],
   },
   defaultSort: 'position',
   fields: [
-    requiredText('name', 'Nome do produto'),
+    identifier('sku'),
     {
-      name: 'slug',
-      type: 'text',
-      label: 'Endereço do produto',
-      unique: true,
-      required: true,
-      admin: { description: 'Parte final do link. Exemplo: sofa-de-linho. Mudar depois de publicar quebra links já enviados.' },
+      ...identifier('slug'),
+      hasMany: false,
       validate: (value: string | null | undefined) =>
-        (value && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) ||
-        'Use letras minúsculas sem acento, números e hífens.',
-    },
-    requiredText('sku', 'Código (SKU)', true, 'Código interno, único para cada produto.'),
-    {
-      name: 'featured',
-      label: 'Destacar na vitrine',
-      type: 'checkbox',
-      defaultValue: false,
-      admin: { position: 'sidebar', description: 'Aparece primeiro na vitrine e na página inicial.' },
+        (value && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) || 'Endereço inválido.',
     },
     {
-      name: 'position',
-      label: 'Ordem na vitrine',
-      type: 'number',
-      defaultValue: 0,
-      admin: { position: 'sidebar', step: 1, description: 'Números menores aparecem antes.' },
-    },
-    {
-      name: 'previewPrices',
-      type: 'ui',
-      admin: { position: 'sidebar', components: { Field: '@/cms/PricePreview#PricePreview' } },
-    },
-    {
-      type: 'tabs',
-      tabs: [
+      type: 'row',
+      admin: { className: 'sf-product-editor' },
+      fields: [
+        { ...photos, admin: { className: 'sf-photos' } },
         {
-          label: 'Detalhes e fotos',
+          type: 'group',
+          label: false,
+          admin: { className: 'sf-essentials', hideGutter: true },
           fields: [
-            photos,
-            { name: 'room', type: 'select', label: 'Ambiente', options: [...rooms], required: true },
-            requiredText('category', 'Categoria', false, 'Use sempre a mesma grafia. Exemplo: Sofás.'),
-            { name:'manufacturer', type:'text', label:'Marca do fabricante', admin:{ description:'Se o produto tem marca, informe como ela aparece na embalagem. O catálogo da Meta usa esse campo.' } },
-            { name: 'description', type: 'textarea', label: 'Descrição' },
-            { name: 'material', type: 'text', label: 'Material' },
+            {
+              ...requiredText('name', 'Nome do produto'),
+              admin: { className: 'sf-name', placeholder: 'Nome do móvel' },
+            },
+            {
+              type: 'row',
+              fields: [
+                { name: 'room', type: 'select', label: 'Ambiente', options: [...rooms], required: true },
+                requiredText('category', 'Categoria'),
+              ],
+            },
+            { type: 'row', fields: [money('price', 'Preço', true), { ...stock, admin: {} }] },
+            { name: 'featured', type: 'checkbox', label: 'Destacar na vitrine', defaultValue: false },
+            section('Promoção e pagamento', [
+              {
+                type: 'row',
+                fields: [
+                  money('promoPrice', 'Preço promocional'),
+                  {
+                    name: 'pixDiscount',
+                    type: 'number',
+                    label: 'Desconto no Pix (%)',
+                    min: 0,
+                    max: 99.99,
+                    defaultValue: 0,
+                    admin: { step: 0.01 },
+                  },
+                ],
+              },
+              {
+                type: 'row',
+                fields: [
+                  {
+                    name: 'promoStart',
+                    label: 'Início da promoção',
+                    type: 'date',
+                    admin: { ...dateAdmin },
+                  },
+                  {
+                    name: 'promoEnd',
+                    label: 'Fim da promoção',
+                    type: 'date',
+                    admin: { ...dateAdmin },
+                    validate: (value, { data }) => {
+                      if (!value) return true
+                      const start = (data as { promoStart?: string }).promoStart
+                      const end = new Date(value).getTime()
+                      if (!Number.isFinite(end)) return 'Informe uma data válida.'
+                      return (
+                        !start ||
+                        end > new Date(start).getTime() ||
+                        'O fim da promoção deve ser posterior ao início.'
+                      )
+                    },
+                  },
+                ],
+              },
+              {
+                name: 'stackPix',
+                type: 'checkbox',
+                label: 'Aplicar desconto no Pix também na promoção',
+                defaultValue: false,
+              },
+              {
+                type: 'row',
+                fields: [
+                  installments(),
+                  {
+                    name: 'interest',
+                    type: 'number',
+                    label: 'Juros no cartão (%)',
+                    min: 0,
+                    defaultValue: 0,
+                    admin: { step: 0.01 },
+                  },
+                ],
+              },
+              {
+                name: 'previewPrices',
+                type: 'ui',
+                admin: { components: { Field: '@/cms/PricePreview#PricePreview' } },
+              },
+            ]),
+            section('Entrega e montagem', [
+              { type: 'row', fields: service('shipping', 'Entrega') },
+              { type: 'row', fields: service('assembly', 'Montagem') },
+            ]),
+          ],
+        },
+      ],
+    },
+    {
+      type: 'row',
+      admin: { className: 'sf-details' },
+      fields: [
+        {
+          name: 'description',
+          type: 'textarea',
+          label: 'Sobre o móvel',
+          admin: { rows: 5, placeholder: 'Descrição do produto' },
+        },
+        {
+          type: 'group',
+          label: 'Medidas e acabamento',
+          admin: { hideGutter: true },
+          fields: [
             {
               type: 'row',
               fields: [
@@ -231,80 +346,20 @@ export const Products: CollectionConfig = {
                 { name: 'depth', type: 'number', label: 'Profundidade (cm)', min: 0 },
               ],
             },
-          ],
-        },
-        {
-          label: 'Preços e pagamento',
-          fields: [
             {
               type: 'row',
               fields: [
-                money('price', 'Preço normal', true),
-                money('promoPrice', 'Preço promocional', false, 'Em branco, não há promoção. Deve ser menor que o normal.'),
+                { name: 'material', type: 'text', label: 'Material' },
+                { name: 'manufacturer', type: 'text', label: 'Marca' },
               ],
-            },
-            {
-              ...stock,
-              admin: {
-                description:
-                  'Indisponível continua no catálogo, mas não pode ser comprado. Se houver variações, vale a disponibilidade de cada uma.',
-              },
-            },
-            {
-              name: 'promoStart',
-              label: 'Início da promoção',
-              type: 'date',
-              admin: { ...dateAdmin, description: 'Em branco, começa assim que publicar.' },
-            },
-            {
-              name: 'promoEnd',
-              label: 'Fim da promoção',
-              type: 'date',
-              admin: { ...dateAdmin, description: 'Em branco, a promoção não tem data para acabar.' },
-              validate: (value, { data }) => {
-                if (!value) return true
-                const start = (data as { promoStart?: string }).promoStart
-                const end = new Date(value).getTime()
-                if (!Number.isFinite(end)) return 'Informe uma data válida.'
-                return (
-                  !start ||
-                  end > new Date(start).getTime() ||
-                  'O fim da promoção deve ser posterior ao início.'
-                )
-              },
-            },
-            {
-              name: 'pixDiscount',
-              label: 'Desconto no Pix (%)',
-              type: 'number',
-              min: 0,
-              max: 99.99,
-              defaultValue: 0,
-              admin: { step: 0.01, description: 'Não vale sobre a promoção, a menos que a opção abaixo esteja marcada.' },
-            },
-            {
-              name: 'stackPix',
-              label: 'Aplicar o desconto no Pix também sobre o preço promocional',
-              type: 'checkbox',
-              defaultValue: false,
-            },
-            installments(),
-            {
-              name: 'interest',
-              label: 'Juros totais no cartão (%)',
-              type: 'number',
-              min: 0,
-              defaultValue: 0,
-              admin: { step: 0.01, description: 'Use 0 para parcelar sem juros.' },
             },
           ],
         },
-        { label: 'Variações', fields: [variants] },
-        {
-          label: 'Frete e montagem',
-          fields: [...service('shipping', 'Frete'), ...service('assembly', 'Montagem')],
-        },
       ],
     },
+    section('Variações', [variants]),
+    section('Ordem na vitrine', [
+      { name: 'position', label: 'Posição', type: 'number', defaultValue: 0, admin: { step: 1 } },
+    ]),
   ],
 }
