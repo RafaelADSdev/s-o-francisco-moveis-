@@ -90,7 +90,7 @@ function CardImage({ product, option, chosen, choose }: {
   return <>
     <div className="card-image">
       <Link href={productUrl(product, option)} className="quick-add-photo-link" tabIndex={-1} aria-hidden="true">
-        <CatalogPhoto src={photo} sizes="(max-width: 700px) 46vw, (max-width: 1000px) 31vw, 340px" />
+        <CatalogPhoto src={photo} alt={[product.name, option.label].filter(Boolean).join(', ')} sizes="(max-width: 700px) 46vw, (max-width: 1000px) 31vw, 340px" />
         {option.stock==='unavailable'?<span className="card-flag paused">Indisponível</span>:option.promo?<span className="card-flag">−{Math.round(100-(option.price/option.regular*100))}%</span>:option.stock==='order'?<span className="card-flag paused">Sob encomenda</span>:null}
         <span className="card-arrow"><ArrowUpRight size={20}/></span>
       </Link>

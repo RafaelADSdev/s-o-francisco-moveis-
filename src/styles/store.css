@@ -51,7 +51,7 @@
 .kicker {display:flex;align-items:center;gap:14px;font-size:12px;text-transform:uppercase;letter-spacing:.145em;color:#535969;font-weight:650}
 .kicker span {color:var(--blue)}
 .feature-name {align-items:flex-start;flex-direction:column;gap:14px;margin:18px 0 6px}
-.feature-name h1,.section-title h2,.catalog h1,.about-store h2,.store-empty h1,.store-empty h2,.policy h1,.policy h2 {font:400 clamp(38px,4.45vw,74px)/1.01 var(--font-title);letter-spacing:-.052em;text-wrap:balance;overflow-wrap:anywhere}
+.feature-name h3,.section-title h2,.catalog h1,.about-store h2,.store-empty h1,.store-empty h2,.policy h1,.policy h2 {font:400 clamp(38px,4.45vw,74px)/1.01 var(--font-title);letter-spacing:-.052em;text-wrap:balance;overflow-wrap:anywhere}
 .feature-name .swatches {margin-left:-6px}
 .swatches {display:flex;gap:1px;align-items:center;flex-shrink:0}
 .swatches button {display:grid;place-items:center;width:32px;height:34px}

@@ -17,7 +17,9 @@ x-app-env: &app-env
   PAYLOAD_PUSH: "false"
   MEDIA_DIR: ${MEDIA_DIR:-/app/media}
   SITE_URL: ${SITE_URL:?Defina SITE_URL no arquivo .env}
+  GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
   DEMO_MODE: ${DEMO_MODE:-true}
+  STORE_OPENING_HOURS: ${STORE_OPENING_HOURS:-}
 
 x-app-common: &app-common
   image: sao-francisco-catalogo:local

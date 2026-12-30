@@ -3,9 +3,12 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ProductCard } from '@/components/ProductCard'
-import { getProducts } from '@/lib/catalog'
-import { brl, type Product } from '@/lib/model'
-import { siteUrl } from '@/lib/urls'
+import { JsonLd } from '@/components/JsonLd'
+import { getProducts, getSettings } from '@/lib/catalog'
+import type { Product } from '@/lib/model'
+import { demo } from '@/lib/urls'
+import { breadcrumbSchema, imageAlt, isProductPhoto, pageMetadata, productCopy, productPath, productSchema } from '@/lib/seo'
+import { categoryFor, categoryPath } from '@/lib/seo-categories'
 import { ProductView } from './ProductView'
 import styles from './product.module.css'
 
@@ -32,31 +35,14 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   if (!product) return { title: 'Móvel não encontrado' }
 
   const option = pickOption(product, sku)
-  const base = siteUrl()
-  const path = `${base}/produto/${encodeURIComponent(product.slug)}`
-  const url = option.sku === sku ? `${path}?sku=${encodeURIComponent(option.sku)}` : path
-  const title = product.name
-  const description = `${brl(option.pix)} à vista. ${product.description}`.slice(0, 160)
-  const image = option.images[0]
-
-  return {
-    title,
-    description,
-    alternates: { canonical: path },
-    openGraph: {
-      title,
-      description,
-      url,
-      type: 'website',
-      locale: 'pt_BR',
-      images: image ? [{ url: new URL(image, `${base}/`).href, alt: product.name }] : [],
-    },
-  }
+  const { title, description } = productCopy(product)
+  const image = option.images.find(isProductPhoto)
+  return pageMetadata(title, description, productPath(product), image ? { url: image, alt: imageAlt(product, option) } : undefined)
 }
 
 export default async function ProductPage({ params, searchParams }: Props) {
   const [{ slug }, { sku }] = await Promise.all([params, searchParams])
-  const products = await loadProducts()
+  const [products, { whatsapp }] = await Promise.all([loadProducts(), getSettings()])
   const product = products.find((p) => p.slug === slug)
   if (!product) notFound()
 
@@ -66,18 +52,29 @@ export default async function ProductPage({ params, searchParams }: Props) {
     .sort((a, b) => Number(b.category === product.category) - Number(a.category === product.category))
     .slice(0, 4)
 
+  const category = categoryFor(product)
+  const selected = pickOption(product, sku)
+  const trail = [
+    { name: 'Início', path: '/' },
+    { name: 'Catálogo', path: '/catalogo' },
+    ...(category ? [{ name: category.name, path: categoryPath(category) }] : []),
+    { name: product.name, path: productPath(product) },
+  ]
+
   return (
     <div className={`container ${styles.page}`}>
+      {!demo && <>
+        <JsonLd data={breadcrumbSchema(trail)} />
+        {selected === pickOption(product) && <JsonLd data={productSchema(product, selected)} />}
+      </>}
       <nav aria-label="Trilha de navegação" className={styles.crumbs}>
         <ol>
-          <li><Link href="/">Início</Link></li>
-          <li><Link href="/catalogo">Catálogo</Link></li>
-          <li><Link href={`/catalogo?ambiente=${encodeURIComponent(product.room)}`}>{product.room}</Link></li>
+          {trail.slice(0, -1).map(crumb => <li key={crumb.path}><Link href={crumb.path}>{crumb.name}</Link></li>)}
           <li aria-current="page">{product.name}</li>
         </ol>
       </nav>
 
-      <ProductView key={product.id} product={product} initialSku={pickOption(product, sku).sku} />
+      <ProductView key={product.id} product={product} initialSku={selected.sku} whatsapp={whatsapp} />
 
       {related.length > 0 && (
         <section className={styles.related} aria-labelledby="relacionados">
