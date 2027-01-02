@@ -1,0 +1,59 @@
+Carrossel automático, pausa, animação da foto, trocas rápidas, cor, movimento reduzido e destino do mapa OK.
+Alturas do carrossel em 320 [ 464, 464, 464 ]
+Alturas do carrossel em 390 [ 519, 519, 519 ]
+Alturas do carrossel em 768 [ 453, 453, 453 ]
+Alturas do carrossel em 1024 [ 493, 493, 493 ]
+Alturas do carrossel em 1440 [ 548, 548, 548 ]
+Alturas do carrossel em 1920 [ 670, 670, 670 ]
+Swipe, sacola por toque, seleção de variação e ficha do produto OK.
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+ExpectError: expect(locator).toHaveCSS(expected) failed
+
+Locator:  locator('.product-card').filter({ has: getByRole('heading', { name: 'Poltrona de leitura', exact: true }) }).locator('.quick-add-trigger')
+Expected: "1"
+Received: "0"
+Timeout:  5000ms
+
+Call log:
+  - Expect "toHaveCSS" locator('.product-card').filter({ has: getByRole('heading', { name: 'Poltrona de leitura', exact: true }) }).locator('.quick-add-trigger') with timeout 5000ms
+  - waiting for locator('.product-card').filter({ has: getByRole('heading', { name: 'Poltrona de leitura', exact: true }) }).locator('.quick-add-trigger')
+    14 × locator resolved to <button type="button" aria-haspopup="dialog" title="Escolher opções" class="quick-add-trigger" aria-label="Escolher combinação de Poltrona de leitura">…</button>
+       - unexpected value "0"
+
+    at captureRawStack (/home/runner/work/s-o-francisco-moveis-/s-o-francisco-moveis-/node_modules/playwright-core/lib/coreBundle.js:9650:17)
+    at callMatcherAsStep (/home/runner/work/s-o-francisco-moveis-/s-o-francisco-moveis-/node_modules/playwright/lib/matchers/expect.js:13346:57)
+    at Object.toHaveCSS (/home/runner/work/s-o-francisco-moveis-/s-o-francisco-moveis-/node_modules/playwright/lib/matchers/expect.js:13338:23)
+    at purchases (/home/runner/work/s-o-francisco-moveis-/s-o-francisco-moveis-/scripts/test-vitrine.mjs:167:24)
+    at async file:///home/runner/work/s-o-francisco-moveis-/s-o-francisco-moveis-/scripts/test-vitrine.mjs:238:72 {
+  matcherResult: {
+    name: 'toHaveCSS',
+    expected: '1',
+    message: 'expect(locator).toHaveCSS(expected) failed\n' +
+      '\n' +
+      "Locator:  locator('.product-card').filter({ has: getByRole('heading', { name: 'Poltrona de leitura', exact: true }) }).locator('.quick-add-trigger')\n" +
+      'Expected: "1"\n' +
+      'Received: "0"\n' +
+      'Timeout:  5000ms\n' +
+      '\n' +
+      'Call log:\n' +
+      `  - Expect "toHaveCSS" locator('.product-card').filter({ has: getByRole('heading', { name: 'Poltrona de leitura', exact: true }) }).locator('.quick-add-trigger') with timeout 5000ms\n` +
+      "  - waiting for locator('.product-card').filter({ has: getByRole('heading', { name: 'Poltrona de leitura', exact: true }) }).locator('.quick-add-trigger')\n" +
+      '    14 × locator resolved to <button type="button" aria-haspopup="dialog" title="Escolher opções" class="quick-add-trigger" aria-label="Escolher combinação de Poltrona de leitura">…</button>\n' +
+      '       - unexpected value "0"\n',
+    pass: false,
+    actual: '0',
+    log: [
+      `  - Expect "toHaveCSS" locator('.product-card').filter({ has: getByRole('heading', { name: 'Poltrona de leitura', exact: true }) }).locator('.quick-add-trigger') with timeout 5000ms`,
+      "  - waiting for locator('.product-card').filter({ has: getByRole('heading', { name: 'Poltrona de leitura', exact: true }) }).locator('.quick-add-trigger')",
+      '    14 × locator resolved to <button type="button" aria-haspopup="dialog" title="Escolher opções" class="quick-add-trigger" aria-label="Escolher combinação de Poltrona de leitura">…</button>',
+      '       - unexpected value "0"'
+    ],
+    timeout: 5000,
+    ariaSnapshot: '- button "Escolher combinação de Poltrona de leitura": Escolher opções'
+  }
+}
+
+Node.js v24.22.3

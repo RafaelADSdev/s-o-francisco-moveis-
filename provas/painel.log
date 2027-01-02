@@ -1,0 +1,10 @@
+Saudação às 12h de Recife: Boa tarde! sábado, 2 de janeiro de 2027
+light 1440 {"tema":"light","rolagem":0,"sobrepoe":false,"fora":false,"letra":"23.4px"}
+light 768 {"tema":"light","rolagem":0,"sobrepoe":false,"fora":false,"letra":"19.2px"}
+light 390 {"tema":"light","rolagem":0,"sobrepoe":false,"fora":false,"letra":"16.8px"}
+light 320 {"tema":"light","rolagem":0,"sobrepoe":false,"fora":false,"letra":"16.8px"}
+dark 1440 {"tema":"dark","rolagem":0,"sobrepoe":false,"fora":false,"letra":"23.4px"}
+dark 768 {"tema":"dark","rolagem":0,"sobrepoe":false,"fora":false,"letra":"19.2px"}
+dark 390 {"tema":"dark","rolagem":0,"sobrepoe":false,"fora":false,"letra":"16.8px"}
+dark 320 {"tema":"dark","rolagem":0,"sobrepoe":false,"fora":false,"letra":"16.8px"}
+Saudação OK nos dois temas e em quatro larguras.

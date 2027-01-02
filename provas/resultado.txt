@@ -1,0 +1,4 @@
+OK painel
+OK fluxo
+FALHOU vitrine
+OK admin
