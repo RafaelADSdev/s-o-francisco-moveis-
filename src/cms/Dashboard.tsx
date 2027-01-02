@@ -3,9 +3,15 @@ import type { AdminViewServerProps } from 'payload'
 import { demo } from '@/lib/urls'
 
 const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+const storeTimeZone = 'America/Recife'
 const weekday = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'full',
-  timeZone: 'America/Recife',
+  timeZone: storeTimeZone,
+})
+const storeHour = new Intl.DateTimeFormat('pt-BR', {
+  hour: 'numeric',
+  hourCycle: 'h23',
+  timeZone: storeTimeZone,
 })
 
 type ProductRow = {
@@ -62,12 +68,18 @@ export async function Dashboard({ initPageResult }: AdminViewServerProps) {
   const recent = catalog?.docs as ProductRow[] | undefined
   const feature = featureList.status === 'fulfilled' && featureList.value || undefined
   const cover = photo(feature?.docs[0] as ProductRow | undefined)
+  const now = new Date()
+  const hour = Number(storeHour.format(now))
+  const greeting = hour < 5 || hour >= 18 ? 'Boa noite!' : hour < 12 ? 'Bom dia!' : 'Boa tarde!'
 
   return (
     <main className="sf-control" id="sf-admin-content">
       <header className="sf-control__top">
         <span><LayoutGrid size={16} aria-hidden="true" /> Painel da loja</span>
-        <time dateTime={new Date().toISOString()}>{weekday.format(new Date())}</time>
+        <div className="sf-control__welcome">
+          <strong>{greeting}</strong>
+          <time dateTime={now.toISOString()}>{weekday.format(now)}</time>
+        </div>
       </header>
 
       <section className="sf-control__hero" aria-labelledby="sf-control-title">
