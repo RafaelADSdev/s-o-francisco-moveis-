@@ -148,7 +148,7 @@ export function Hero({products}: {products:Product[]}) {
         <div aria-live={rotating ? 'off' : 'polite'} aria-atomic="true">
           <div key={p.id} className="feature-details">
             <div className="kicker">{p.room}<span>/</span>{p.category}</div>
-            <div className="feature-name"><h1>{p.name}</h1>
+            <div className="feature-name"><h3>{p.name}</h3>
               <Swatches product={p} current={o} choose={option => { select(option.sku); setDirection(0); setPaused(true) }}/>
             </div>
             <div className="feature-option">{o.label || [p.material, p.width ? p.width + ' cm' : ''].filter(Boolean).join(' · ')}</div>

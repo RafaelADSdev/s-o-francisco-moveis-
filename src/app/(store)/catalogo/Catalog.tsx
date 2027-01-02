@@ -2,14 +2,14 @@
 
 import Link from 'next/link'
 import { useSearchParams, useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition, type ReactNode } from 'react'
 import { ArrowRight, SlidersHorizontal, Search, X, ChevronDown } from 'lucide-react'
 import { ProductCard } from '@/components/ProductCard'
 import { SkeletonCards } from '@/components/Skeleton'
 import { rooms,type Product } from '@/lib/model'
 import { filterProducts } from '@/lib/browse'
 
-export function Catalog({products}:{products:Product[]}) {
+export function Catalog({products, categoryLinks}:{products:Product[]; categoryLinks?: ReactNode}) {
   const params=useSearchParams()
   const router=useRouter()
   const dialog=useRef<HTMLDialogElement>(null)
@@ -76,6 +76,7 @@ export function Catalog({products}:{products:Product[]}) {
         <button type="submit" aria-label="Pesquisar"><ArrowRight size={20}/></button>
       </form>
     </div>
+    {categoryLinks}
     <nav className="filter-rooms" aria-label="Filtrar por ambiente">
       {['',...rooms].map(r=><Link key={r} href={change({ambiente:r,categoria:''})} data-active={r===filters.ambiente} scroll={false}>{r||'Todos'}</Link>)}
     </nav>

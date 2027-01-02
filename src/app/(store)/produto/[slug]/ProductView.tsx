@@ -2,9 +2,10 @@
 
 import { useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Check, Minus, Plus, Share2, Truck, Wrench, X } from 'lucide-react'
+import { ArrowRight, Check, MessageCircle, Minus, Plus, Share2, Truck, Wrench, X } from 'lucide-react'
 import { useCart } from '@/components/CartProvider'
 import { brl, lineFor, type Option, type Product, type Service, type Stock } from '@/lib/model'
+import { whatsappLink } from '@/lib/loja'
 import { Gallery } from './Gallery'
 import styles from './product.module.css'
 
@@ -37,7 +38,7 @@ function serviceText(service: Service, free: string) {
 
 const cm = (value: number) => (value > 0 ? `${value.toLocaleString('pt-BR')} cm` : 'A confirmar')
 
-export function ProductView({ product, initialSku }: { product: Product; initialSku: string }) {
+export function ProductView({ product, initialSku, whatsapp }: { product: Product; initialSku: string; whatsapp: string }) {
   const { add, ready } = useCart()
   const [sku, setSku] = useState(initialSku)
   const [quantity, setQuantity] = useState(1)
@@ -52,6 +53,11 @@ export function ProductView({ product, initialSku }: { product: Product; initial
   const discount = option.regular > option.price ? Math.round((1 - option.price / option.regular) * 100) : 0
   const pixSaving = option.price - option.pix
   const installment = Math.round(option.card / option.installments)
+  const contact = whatsappLink(whatsapp, [
+    `Olá! Gostaria de saber mais sobre ${product.name}${option.label ? ' · ' + option.label : ''}.`,
+    `Quantidade: ${quantity}.`,
+    'Podem confirmar a disponibilidade, o frete e o prazo para meu bairro em Recife ou Olinda?',
+  ].join('\n'))
 
   function choose(key: Key, value: string) {
     // Vai sempre para uma combinação cadastrada: a mais parecida com a atual.
@@ -93,7 +99,7 @@ export function ProductView({ product, initialSku }: { product: Product; initial
   return (
     <>
       <div className={styles.product}>
-        <Gallery key={option.sku} images={option.images} alt={`${product.name}, ${option.label}`} />
+        <Gallery key={option.sku} images={option.images} alt={[product.name, option.label].filter(Boolean).join(', ')} />
 
         <div className={styles.panel}>
           <p className={styles.eyebrow}>{product.room} <span aria-hidden="true">/</span> {product.category}</p>
@@ -160,6 +166,11 @@ export function ProductView({ product, initialSku }: { product: Product; initial
             {adjusted && `Ajustamos para uma combinação oferecida. ${adjusted}.`}
           </p>
 
+          <a href={contact} className={styles.whatsapp}>
+            <MessageCircle size={20} aria-hidden="true" />
+            Consultar disponibilidade e entrega no WhatsApp
+          </a>
+          <p className={styles.fine}>Informe seu CEP para a loja confirmar frete e prazo em Recife ou Olinda.</p>
           <div className={styles.buy}>
             <div className={styles.quantity}>
               <label htmlFor="quantidade">Quantidade</label>

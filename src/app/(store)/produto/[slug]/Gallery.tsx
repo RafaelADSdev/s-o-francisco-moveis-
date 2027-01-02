@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState, type KeyboardEvent } from 'react'
+import Image from 'next/image'
 import { ChevronLeft, ChevronRight, Expand, X, ZoomIn, ZoomOut } from 'lucide-react'
 import { CatalogPhoto } from '@/components/CatalogPhoto'
 import styles from './product.module.css'
@@ -48,7 +49,7 @@ export function Gallery({ images, alt }: { images: string[]; alt: string }) {
         <div className={styles.thumbs} role="group" aria-label="Fotos do móvel">
           {images.map((image, i) => (
             <button key={`${image}-${i}`} type="button" onClick={() => setIndex(i)} aria-pressed={i === index} aria-label={`Ver foto ${i + 1}`}>
-              <img src={image} alt="" loading="lazy" />
+              <Image src={image} alt="" width={96} height={72} sizes="96px" unoptimized={image.endsWith('.svg')} />
             </button>
           ))}
         </div>

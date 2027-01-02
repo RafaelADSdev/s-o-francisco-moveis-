@@ -20,7 +20,7 @@
  .feature-controls {bottom:12px}
  .product-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
  .home-section .product-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
- .feature-name h1 {font-size:39px}
+ .feature-name h3 {font-size:39px}
  .feature .store-price {margin-top:17px}
  .feature .store-price p {font-size:14px}
  .primary-link {font-size:15px;min-height:49px;padding:12px 17px}
@@ -50,7 +50,7 @@
  .feature-content {padding:22px 5% 24px}
  .feature-copy {max-width:none}
  .feature-name {margin:10px 0 13px;flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
- .feature-name h1 {font-size:clamp(28px,7.8vw,40px)}
+ .feature-name h3 {font-size:clamp(28px,7.8vw,40px)}
  .feature-name .swatches {margin:-5px -4px 0 0}
  .feature-name button {width:27px}
  .feature-name i {width:17px;outline-offset:2px}
@@ -100,7 +100,7 @@
  .header-nav {margin-top:12px}
  .header-icon {width:39px}
  .hamb {margin-right:6px}
- .feature-name h1 {font-size:clamp(25px,7.4vw,34px)}
+ .feature-name h3 {font-size:clamp(25px,7.4vw,34px)}
  .feature-name button {width:25px}
  .feature-name i {width:16px}
  .feature .primary-link {min-height:46px;font-size:14px}
@@ -115,7 +115,7 @@
 @media(max-width:370px){
  .header-nav {font-size:10.8px}
  .feature-name {gap:4px}
- .feature-name h1 {font-size:24px}
+ .feature-name h3 {font-size:24px}
  .feature-name button {width:24px}
  .feature-name i {width:14px}
  .demo-note {font-size:10px}

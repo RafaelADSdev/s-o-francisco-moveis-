@@ -69,6 +69,25 @@
 .page .primary { display: flex; flex: 1 1 200px; justify-content: space-between; align-items: center; gap: 16px; min-height: 54px; padding: 0 20px; border: 0; border-radius: 7px; background: var(--blue); color: #fff; font-weight: 600; text-decoration: none; }
 .page .primary:hover:not(:disabled) { filter: brightness(1.18); }
 .page .primary:disabled { background: #d8d6d0; color: #4d515b; }
+.page .whatsapp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 10px 14px;
+  margin-top: .65rem;
+  border-radius: 7px;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+}
+.page .whatsapp svg { flex: none; }
+.page .whatsapp:hover { background: #0d1198; }
+.page .whatsapp + .fine { margin: .5rem 0 .85rem; }
+.page .buy .primary:not(:disabled) { border: 1px solid var(--blue); background: transparent; color: var(--blue); }
+.page .buy .primary:hover:not(:disabled) { background: #eeefff; filter: none; }
 .page .share { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 8px 12px 0 0; padding: 0; border: 0; background: none; font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; }
 
 .services { margin: 14px 0 0; padding: 0; list-style: none; }
