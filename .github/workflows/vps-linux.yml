@@ -1,0 +1,35 @@
+name: Compilar catálogo Linux
+on:
+  push:
+    branches: [deploy-build/main-1bfb0c6]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      PAYLOAD_PUSH: "false"
+      DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build
+      SITE_URL: http://127.0.0.1:3000
+      DEMO_MODE: "true"
+      MEDIA_DIR: /tmp/sfc-build-media
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: PAYLOAD_SECRET="$(openssl rand -hex 32)" npm run build
+      - run: tar --exclude=.next/cache -czf sfc-next-linux.tar.gz .next
+      - name: Deixar o pacote num branch temporário
+        run: |
+          sha256sum sfc-next-linux.tar.gz | tee SHA256SUMS
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan deploy-build/main-1bfb0c6-pacote
+          git add -f sfc-next-linux.tar.gz SHA256SUMS
+          git commit -q -m "Pacote Linux de 1bfb0c6"
+          git push origin HEAD
