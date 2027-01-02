@@ -1,0 +1,64 @@
+name: Testar painel e vitrine
+on:
+  push:
+    branches: [deploy-build/main-1bfb0c6-teste]
+permissions:
+  contents: write
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env: {POSTGRES_USER: sfc, POSTGRES_PASSWORD: somente-teste, POSTGRES_DB: catalogo}
+        ports: ["55479:5432"]
+        options: --health-cmd "pg_isready -U sfc -d catalogo" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24.22.3}
+      - run: npm ci --no-audit --no-fund
+      - name: Ambiente de teste descartável
+        run: |
+          mkdir -p .local provas
+          {
+            echo "SITE_URL=http://127.0.0.1:3077"
+            echo "DATABASE_URL=postgres://sfc:somente-teste@127.0.0.1:55479/catalogo"
+            echo "PAYLOAD_SECRET=$(openssl rand -hex 32)"
+            echo "PAYLOAD_PUSH=false"
+            echo "MEDIA_DIR=media"
+            echo "DEMO_MODE=true"
+            echo "ADMIN_EMAIL=admin@catalogo.local"
+            echo "ADMIN_PASSWORD=$(openssl rand -hex 14)"
+          } > .env
+      - name: Pacote que vai para a VPS
+        run: |
+          git fetch -q --depth 1 origin deploy-build/main-1bfb0c6-pacote
+          git show FETCH_HEAD:sfc-next-linux.tar.gz > /tmp/pacote.tar.gz
+          echo "7750925cde7180ebf26804ab5b5c9918af0384cbd303d46947572f47c086b4e2  /tmp/pacote.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/pacote.tar.gz
+      - run: npm run migrate && npm run seed
+      - run: npx playwright install --with-deps chromium
+      - name: Testes de navegador
+        run: |
+          npx next start -H 127.0.0.1 -p 3077 > provas/servidor.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:3077/ 2>/dev/null && break; sleep 1; done
+          for t in "painel .github/prova-painel.mjs" "fluxo scripts/test-flow.mjs" "vitrine scripts/test-vitrine.mjs" "admin scripts/test-admin.mjs"; do
+            set -- $t
+            if timeout 150 node "$2" > "provas/$1.log" 2>&1; then echo "OK $1"; else echo "FALHOU $1"; fi >> provas/resultado.txt
+          done
+          cat provas/*.log provas/resultado.txt
+          ! grep -q FALHOU provas/resultado.txt
+      - name: Guardar resultado
+        if: always()
+        run: |
+          cp .local/flow-error.png provas/ 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_INDEX_FILE=/tmp/provas.idx
+          git add -f provas
+          c=$(git commit-tree "$(git write-tree)" -m "Resultado dos testes de 1bfb0c6")
+          git push origin "${c:?}:refs/heads/deploy-build/main-1bfb0c6-provas"
